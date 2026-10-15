@@ -16,22 +16,32 @@ namespace App\Foundation;
  */
 class Result
 {
+    /** Set only by failure(). A success has no error, so this stays unset. */
+    private string $error;
+
     private function __construct(
         private bool $success,
         private mixed $value = null,
-        private ?string $error = null
     ) {}
 
-    /** @return Result<T> */
+    /**
+     * @template V
+     * @param V $value
+     * @return Result<V>
+     */
     public static function success(mixed $value = null): self
     {
         return new self(true, $value);
     }
 
-    /** @return Result<T> */
+    /** @return Result<never> */
     public static function failure(string $error): self
-    {
-        return new self(false, null, $error);
+    {    
+        // Set the error after construction: only a failure carries one,
+        // so the constructor doesn't take it.
+        $result = new self(false);
+        $result->error = $error;
+        return $result;
     }
 
     public function isSuccess(): bool
@@ -54,7 +64,7 @@ class Result
 
     public function getError(): ?string
     {
-        return $this->error;
+        return $this->isFailure() ? $this->error : null;
     }
 
     /**
@@ -63,7 +73,7 @@ class Result
      *
      * @template U
      * @param callable(T):Result<U> $fn
-     * @return self<T>|Result<U>
+     * @return Result<U>
      * 
      */
     public function bind(callable $fn): Result
@@ -78,7 +88,7 @@ class Result
      *
      * @template U
      * @param callable(T):U $fn
-     * @return self<T>|Result<U>
+     * @return Result<U>
      */
     public function map(callable $fn): Result {
         return $this->isSuccess()
@@ -91,7 +101,7 @@ class Result
      * 
      * @template R
      * @param callable(T):R $onSuccess
-     * @param callable(?string):R $onFailure
+     * @param callable(string):R $onFailure
      * @return R
      */
     public function match(callable $onSuccess, callable $onFailure): mixed
