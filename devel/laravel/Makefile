@@ -28,6 +28,9 @@ integration:
 coverage:
 	php -d pcov.enabled=1 ./vendor/bin/phpunit --coverage-html coverage
 
+mutate:
+	php -d pcov.enabled=1 ./vendor/bin/pest --mutate --everything --bail
+
 ### General
 
 serve:
