@@ -64,11 +64,6 @@ class Date
         return self::format($this->carbon);
     }
 
-    public function year(): string
-    {
-        return (string) $this->carbon->year;
-    }
-
     public function equalTo(string $value): bool
     {
         return $this->carbon->equalTo($value);
