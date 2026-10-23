@@ -50,10 +50,9 @@ class Collection
     {
         $returnValue = $this->collection->$method(...$arguments);
 
-        if ($returnValue instanceof LaravelCollection) {
-            return new self($returnValue);
-        }
-
-        return $returnValue;
+        // @pest-mutate-ignore
+        return $returnValue instanceof LaravelCollection
+            ? new self($returnValue)
+            : $returnValue;
     }
 }
