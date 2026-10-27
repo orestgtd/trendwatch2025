@@ -3,6 +3,7 @@
 namespace App\Domain\Position\Model;
 
 use App\Domain\Confirmation\{
+    Model\Confirmation,
     ValueObjects\CostAmount,
     ValueObjects\ProceedsAmount,
 };
@@ -24,6 +25,7 @@ use App\Domain\Kernel\{
 
 use App\Domain\Position\{
     Model\Basis\PositionBasis,
+    Outcome\PositionOutcome,
     ValueObjects\BaseQuantity,
     ValueObjects\PositionQuantity,
 };
@@ -38,11 +40,27 @@ use App\Domain\Security\{
     ValueObjects\SecurityInfo,
 };
 
-use App\Foundation\Date;
+use App\Foundation\{
+    Date,
+    Result,
+};
 
 abstract class Position
 {
+    /** @return Result<PositionOutcome> */
+    abstract public function buyToIncrease(Confirmation $confirmation): Result;
+
+    /** @return Result<PositionOutcome> */
+    abstract public function buyToDecrease(Confirmation $confirmation): Result;
+
+    /** @return Result<PositionOutcome> */
+    abstract public function sellToIncrease(Confirmation $confirmation): Result;
+
+    /** @return Result<PositionOutcome> */
+    abstract public function sellToDecrease(Confirmation $confirmation): Result;
+
     abstract public function getPositionType(): PositionType;
+
     abstract protected function basis(): PositionBasis;
 
     /** Delegate to basis */
@@ -108,23 +126,6 @@ abstract class Position
         $this->basis()->expire();
 
         return PositionExpired::create($this, $realizedGainBasis);
-    }
-
-    /**
-     * @template T
-     *
-     * @param callable(LongPosition):T $onLong
-     * @param callable(ShortPosition):T $onShort
-     *
-     * @return T
-     */
-    public function matchPositionType(callable $onLong, callable $onShort)
-    {
-        return $this->getPositionType()->delegate(
-            $onLong,
-            $onShort,
-            $this
-        );
     }
 
     // abstract public function markClosed(): void;

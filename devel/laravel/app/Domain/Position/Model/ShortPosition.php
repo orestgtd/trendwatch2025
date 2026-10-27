@@ -3,25 +3,36 @@
 namespace App\Domain\Position\Model;
 
 use App\Domain\Confirmation\{
-    ValueObjects\CostAmount,
+    Model\Confirmation,
     ValueObjects\ProceedsAmount,
-    ValueObjects\TradeQuantity,
 };
 
 use App\Domain\Kernel\{
     Values\PositionType,
+    Values\RealizationDate,
 };
 
 use App\Domain\Position\{
     Model\Position,
     Model\Basis\ProceedsBase,
+    Outcome\DecreasedHolding,
+    Outcome\IncreasedHolding,
     Record\PositionRecord,
     ValueObjects\BaseQuantity,
     ValueObjects\PositionQuantity,
 };
 
+use App\Domain\RealizedGain\{
+    Model\RealizedGainBasis,
+    ValueObjects\RealizationSource,
+};
+
 use App\Domain\Security\{
     ValueObjects\SecurityInfo,
+};
+
+use App\Foundation\{
+    Result,
 };
 
 final class ShortPosition extends Position
@@ -62,18 +73,69 @@ final class ShortPosition extends Position
         );
     }
 
-    public function addCover(TradeQuantity $change, CostAmount $tradeCost): static
+    /** @return Result<IncreasedHolding> */
+    public function buyToIncrease(Confirmation $confirmation): Result
     {
-        $this->proceedsBase->addShortCover($change, $tradeCost);
-
-        return $this;
+        return Result::failure(
+            "Trade {$confirmation->getTradeNumber()}: Cannot buy to increase a short position."
+        );
     }
 
-    public function addShortSale(TradeQuantity $change, ProceedsAmount $tradeProceeds): static
+    /** @return Result<DecreasedHolding> */
+    public function buyToDecrease(Confirmation $confirmation): Result
     {
-        $this->proceedsBase->addShortSale($change, $tradeProceeds);
+        $realizationDate = RealizationDate::fromTransactionDate(
+            $confirmation->getTransactionDate()
+        );
+        $tradeQuantity = $confirmation->getTradeQuantity();
+        $baseQuantity = $this->getBaseQuantity();
 
-        return $this;
+        $this->proceedsBase->addShortCover(
+            $tradeQuantity, $confirmation->netCost()
+        );
+
+        $realizedGainBasis = RealizedGainBasis::create(
+            $confirmation->getSecurityNumber(),
+            $realizationDate,
+            PositionType::short(),
+            RealizationSource::trade(
+                $confirmation->getTradeNumber()
+            ),
+            $baseQuantity,
+            $tradeQuantity,
+            $this->getUnitType(),
+            $this->getTotalCost(),
+            $this->getTotalProceeds()
+        );
+
+        return Result::success(
+            new DecreasedHolding(
+                $this,
+                $realizedGainBasis,
+            )
+        );
+    }
+
+    /** @return Result<IncreasedHolding> */
+    public function sellToIncrease(Confirmation $confirmation): Result
+    {
+        $this->proceedsBase->addShortSale(
+            $confirmation->getTradeQuantity(),
+            $confirmation->netProceeds()
+        );
+
+        return Result::success(
+            new IncreasedHolding($this)
+        );
+    }
+
+    /** @return Result<DecreasedHolding> */
+    public function sellToDecrease(Confirmation $confirmation): Result
+    {
+        $tradeNumber = $confirmation->getTradeNumber();
+        return Result::failure(
+            "Trade {$tradeNumber}: Cannot sell to close a short position."
+        );
     }
 
     public function markClosed(): void {}

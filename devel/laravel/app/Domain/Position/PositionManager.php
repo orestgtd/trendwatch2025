@@ -7,12 +7,8 @@ use App\Domain\Confirmation\{
 };
 
 use App\Domain\Position\{
-    Behaviour\BuyToDecrease,
-    Behaviour\BuyToIncrease,
     Behaviour\CreateLongPosition,
     Behaviour\CreateShortPosition,
-    Behaviour\SellToDecrease,
-    Behaviour\SellToIncrease,
     Model\Position,
     Outcome\PositionOutcome,
 };
@@ -22,12 +18,8 @@ use App\Foundation\Result;
 final class PositionManager
 {
     public function __construct(
-        private BuyToDecrease $buyToDecrease,
-        private BuyToIncrease $buyToIncrease,
         private CreateLongPosition $createLong,
         private CreateShortPosition $createShort,
-        private SellToDecrease $sellToDecrease,
-        private SellToIncrease $sellToIncrease,
     ) {}
 
     /** @return Result<PositionOutcome> */
@@ -45,8 +37,8 @@ final class PositionManager
         Position $position
     ): Result {
         return $confirmation->matchTradeAction(
-            onBuy: fn () => $this->buyToIncrease->do($confirmation, $position),
-            onSell: fn () => $this->sellToIncrease->do($confirmation, $position),
+            onBuy: fn () => $position->buyToIncrease($confirmation),
+            onSell: fn () => $position->sellToIncrease($confirmation),
         );
     }
 
@@ -54,8 +46,8 @@ final class PositionManager
     public function decreasePosition(Confirmation $confirmation, Position $position): Result
     {
         return $confirmation->matchTradeAction(
-            onBuy: fn () => $this->buyToDecrease->do($confirmation, $position),
-            onSell: fn () => $this->sellToDecrease->do($confirmation, $position),
+            onBuy: fn () => $position->buyToDecrease($confirmation),
+            onSell: fn () => $position->sellToDecrease($confirmation),
         );
     }
 }
