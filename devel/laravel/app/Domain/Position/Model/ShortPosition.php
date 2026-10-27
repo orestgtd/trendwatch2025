@@ -26,22 +26,14 @@ use App\Domain\Security\{
 
 final class ShortPosition extends Position
 {
-    private ProceedsBase $proceedsBase;
-
     private function __construct(
         SecurityInfo $securityInfo,
-        PositionQuantity $positionQuantity,
-        ProceedsAmount $totalProceeds,
+        private ProceedsBase $proceedsBase,
     ) {
         parent::__construct(
             $securityInfo,
             PositionType::short(),
-            $positionQuantity,
-        );
-
-        $this->proceedsBase = ProceedsBase::create(
-            BaseQuantity::fromPositionQuantity($positionQuantity),
-            $totalProceeds,
+            PositionQuantity::fromBaseQuantity($proceedsBase->getQuantity()),
         );
     }
 
@@ -52,28 +44,24 @@ final class ShortPosition extends Position
     ): self {
         return new self(
             $securityInfo,
-            $positionQuantity,
-            $totalProceeds,
+            ProceedsBase::create(
+                BaseQuantity::fromPositionQuantity($positionQuantity),
+                $totalProceeds,
+            ),
         );
     }
 
     public static function fromRecord(
         PositionRecord $record
     ): self {
-
-        $instance = new self(
+        return new self(
             $record->securityInfo,
-            $record->positionQuantity,
-            $record->totalProceeds,
+            ProceedsBase::fromPersisted(
+                BaseQuantity::fromPositionQuantity($record->positionQuantity),
+                $record->totalProceeds,
+                $record->totalCost,
+            ),
         );
-
-        $instance->proceedsBase = ProceedsBase::fromPersisted(
-            BaseQuantity::fromPositionQuantity($record->positionQuantity),
-            $record->totalProceeds,
-            $record->totalCost
-        );
-
-        return $instance;
     }
 
     public function addCover(TradeQuantity $change, CostAmount $tradeCost): static

@@ -25,22 +25,14 @@ use App\Domain\Security\{
 
 final class LongPosition extends Position
 {
-    private CostBase $costBase;
-
     private function __construct(
         SecurityInfo $securityInfo,
-        PositionQuantity $positionQuantity,
-        CostAmount $totalCost,
+        private CostBase $costBase,
     ) {
         parent::__construct(
             $securityInfo,
             PositionType::long(),
-            $positionQuantity,
-        );
-
-        $this->costBase = CostBase::create(
-            BaseQuantity::fromPositionQuantity($positionQuantity),
-            $totalCost,
+            PositionQuantity::fromBaseQuantity($costBase->getQuantity()),
         );
     }
 
@@ -51,28 +43,24 @@ final class LongPosition extends Position
     ): self {
         return new self(
             $securityInfo,
-            $positionQuantity,
-            $totalCost,
+            CostBase::create(
+                BaseQuantity::fromPositionQuantity($positionQuantity),
+                $totalCost,
+            ),
         );
     }
 
     public static function fromRecord(
         PositionRecord $record
     ): self {
-
-        $instance = new self(
+        return new self(
             $record->securityInfo,
-            $record->positionQuantity,
-            $record->totalCost,
+            CostBase::fromPersisted(
+                BaseQuantity::fromPositionQuantity($record->positionQuantity),
+                $record->totalCost,
+                $record->totalProceeds,
+            ),
         );
-
-        $instance->costBase = CostBase::fromPersisted(
-            BaseQuantity::fromPositionQuantity($record->positionQuantity),
-            $record->totalCost,
-            $record->totalProceeds
-        );
-
-        return $instance;
     }
 
     public function addPurchase(TradeQuantity $change, CostAmount $tradeCost): static
