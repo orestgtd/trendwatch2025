@@ -11,6 +11,7 @@ use App\Domain\Confirmation\ValueObjects\{
 use App\Domain\Position\{
     Model\Position,
     Model\Basis\CostBase,
+    Record\PositionRecord,
     ValueObjects\BaseQuantity,
     ValueObjects\PositionQuantity,
 };
@@ -18,7 +19,7 @@ use App\Domain\Position\{
 use App\Domain\Kernel\{
     Values\PositionType,
 };
-use App\Domain\Position\Record\PositionRecord;
+
 use App\Domain\Security\{
     ValueObjects\SecurityInfo,
 };
@@ -31,8 +32,6 @@ final class LongPosition extends Position
     ) {
         parent::__construct(
             $securityInfo,
-            PositionType::long(),
-            PositionQuantity::fromBaseQuantity($costBase->getQuantity()),
         );
     }
 
@@ -82,6 +81,11 @@ final class LongPosition extends Position
     public function isClosed(): bool
     {
         return false;
+    }
+
+    public function getPositionType(): PositionType
+    {
+        return PositionType::long();
     }
 
     protected function basis(): CostBase

@@ -32,8 +32,6 @@ final class ShortPosition extends Position
     ) {
         parent::__construct(
             $securityInfo,
-            PositionType::short(),
-            PositionQuantity::fromBaseQuantity($proceedsBase->getQuantity()),
         );
     }
 
@@ -83,6 +81,11 @@ final class ShortPosition extends Position
     public function isClosed(): bool
     {
         return false;
+    }
+
+    public function getPositionType(): PositionType
+    {
+        return PositionType::short();
     }
 
     protected function basis(): ProceedsBase

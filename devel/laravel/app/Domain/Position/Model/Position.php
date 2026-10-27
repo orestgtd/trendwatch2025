@@ -25,7 +25,6 @@ use App\Domain\Kernel\{
 use App\Domain\Position\{
     Model\Basis\PositionBasis,
     ValueObjects\BaseQuantity,
-    ValueObjects\PositionInfo,
     ValueObjects\PositionQuantity,
 };
 
@@ -43,9 +42,8 @@ use App\Foundation\Date;
 
 abstract class Position
 {
+    abstract public function getPositionType(): PositionType;
     abstract protected function basis(): PositionBasis;
-
-    protected PositionInfo $positionInfo;
 
     /** Delegate to basis */
 
@@ -71,30 +69,20 @@ abstract class Position
         return $this->basis()->getTotalProceeds();
     }
 
-    /** Delegate to positionInfo */
+    /** Delegate to securityInfo */
+    public function getDescription(): Description { return $this->securityInfo->canonicalDescription; }
+    public function getExpirationDate(): ExpirationDate { return $this->securityInfo->getExpirationDate(); }
+    public function getSecurityNumber(): SecurityNumber { return $this->securityInfo->securityNumber; }
+    public function getSymbol(): Symbol { return $this->securityInfo->symbol; }
+    public function getUnitType(): UnitType { return $this->securityInfo->unitType; }
 
-    public function getDescription(): Description { return $this->positionInfo->getDescription(); }
-    public function getExpirationDate(): ExpirationDate { return $this->positionInfo->getExpirationDate(); }
-    public function getSecurityNumber(): SecurityNumber { return $this->positionInfo->getSecurityNumber(); }
-    public function getSymbol(): Symbol { return $this->positionInfo->getSymbol(); }
-    public function getPositionType(): PositionType { return $this->positionInfo->positionType; }
-    public function getUnitType(): UnitType { return $this->positionInfo->getUnitType(); }
- 
-    public function isLong(): bool { return $this->positionInfo->isLong(); }
-    public function isShort(): bool { return $this->positionInfo->isShort(); }
-    public function isExpiredAsOf(Date $asOf): bool { return $this->positionInfo->isExpiredAsOf($asOf); }
+    public function isLong(): bool { return $this->getPositionType()->isLong(); }
+    public function isShort(): bool { return $this->getPositionType()->isShort(); }
+    public function isExpiredAsOf(Date $asOf): bool { return $this->securityInfo->isExpiredAsOf($asOf); }
 
     protected function __construct(
-        SecurityInfo $securityInfo,
-        PositionType $positionType,
-        PositionQuantity $positionQuantity,
-    ) {
-         $this->positionInfo = PositionInfo::from(
-            $securityInfo,
-            $positionType,
-            $positionQuantity,
-        );
-     }
+        private readonly SecurityInfo $securityInfo,
+    ) {}
 
     public function expire(Date $asOf): ExpirationOutcome
     {
@@ -124,7 +112,7 @@ abstract class Position
 
     /**
      * @template T
-     * 
+     *
      * @param callable(LongPosition):T $onLong
      * @param callable(ShortPosition):T $onShort
      *
