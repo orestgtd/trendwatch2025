@@ -11,7 +11,7 @@ use App\Domain\{
     Position\ValueObjects\BaseQuantity,
 };
 
-final class CostBase
+final class CostBase implements PositionBasis
 {
     private BaseQuantity $baseQuantity;
     private CostAmount $totalCost;

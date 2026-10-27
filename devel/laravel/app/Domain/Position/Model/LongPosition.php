@@ -71,30 +71,8 @@ final class LongPosition extends Position
             $record->totalCost,
             $record->totalProceeds
         );
-    
+
         return $instance;
-    }
-
-    public function getBaseQuantity(): BaseQuantity
-    {
-        return $this->costBase->getQuantity();
-    }
-
-    public function getPositionQuantity(): PositionQuantity
-    {
-        return PositionQuantity::fromBaseQuantity(
-            $this->costBase->getQuantity()
-        );
-    }
-
-    public function getTotalCost(): CostAmount
-    {
-        return $this->costBase->getTotalCost();
-    }
-
-    public function getTotalProceeds(): ProceedsAmount
-    {
-        return $this->costBase->getTotalProceeds();
     }
 
     public function addPurchase(TradeQuantity $change, CostAmount $tradeCost): static
@@ -111,15 +89,15 @@ final class LongPosition extends Position
         return $this;
     }
 
-    public function expireQuantity(): void
-    {
-        $this->costBase->expire();
-    }
-
     public function markClosed(): void {}
 
     public function isClosed(): bool
     {
         return false;
+    }
+
+    protected function basis(): CostBase
+    {
+        return $this->costBase;
     }
 }

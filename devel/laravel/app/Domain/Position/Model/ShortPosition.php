@@ -76,27 +76,6 @@ final class ShortPosition extends Position
         return $instance;
     }
 
-    public function getBaseQuantity(): BaseQuantity {
-        return $this->proceedsBase->getQuantity();
-    }
-
-    public function getPositionQuantity(): PositionQuantity
-    {
-        return PositionQuantity::fromBaseQuantity(
-            $this->proceedsBase->getQuantity()
-        );
-    }
-
-    public function getTotalCost(): CostAmount
-    {
-        return $this->proceedsBase->getTotalCost();
-    }
-
-    public function getTotalProceeds(): ProceedsAmount
-    {
-        return $this->proceedsBase->getTotalProceeds();
-    }
-
     public function addCover(TradeQuantity $change, CostAmount $tradeCost): static
     {
         $this->proceedsBase->addShortCover($change, $tradeCost);
@@ -111,15 +90,15 @@ final class ShortPosition extends Position
         return $this;
     }
 
-    public function expireQuantity(): void
-    {
-        $this->proceedsBase->expire();
-    }
-
     public function markClosed(): void {}
 
     public function isClosed(): bool
     {
         return false;
+    }
+
+    protected function basis(): ProceedsBase
+    {
+        return $this->proceedsBase;
     }
 }

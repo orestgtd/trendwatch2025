@@ -23,6 +23,7 @@ use App\Domain\Kernel\{
 };
 
 use App\Domain\Position\{
+    Model\Basis\PositionBasis,
     ValueObjects\BaseQuantity,
     ValueObjects\PositionInfo,
     ValueObjects\PositionQuantity,
@@ -42,13 +43,35 @@ use App\Foundation\Date;
 
 abstract class Position
 {
-    abstract public function getBaseQuantity(): BaseQuantity;
-    abstract public function getPositionQuantity(): PositionQuantity;
-    abstract public function getTotalCost(): CostAmount;
-    abstract public function getTotalProceeds(): ProceedsAmount;
-    abstract public function expireQuantity(): void;
+    abstract protected function basis(): PositionBasis;
 
     protected PositionInfo $positionInfo;
+
+    /** Delegate to basis */
+
+    public function getBaseQuantity(): BaseQuantity
+    {
+        return $this->basis()->getQuantity();
+    }
+
+    public function getPositionQuantity(): PositionQuantity
+    {
+        return PositionQuantity::fromBaseQuantity(
+            $this->basis()->getQuantity()
+        );
+    }
+
+    public function getTotalCost(): CostAmount
+    {
+        return $this->basis()->getTotalCost();
+    }
+
+    public function getTotalProceeds(): ProceedsAmount
+    {
+        return $this->basis()->getTotalProceeds();
+    }
+
+    /** Delegate to positionInfo */
 
     public function getDescription(): Description { return $this->positionInfo->getDescription(); }
     public function getExpirationDate(): ExpirationDate { return $this->positionInfo->getExpirationDate(); }
@@ -94,7 +117,7 @@ abstract class Position
             $this->getTotalProceeds()
         );
 
-        $this->expireQuantity();
+        $this->basis()->expire();
 
         return PositionExpired::create($this, $realizedGainBasis);
     }
