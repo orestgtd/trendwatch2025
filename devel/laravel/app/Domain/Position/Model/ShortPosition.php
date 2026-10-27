@@ -14,10 +14,10 @@ use App\Domain\Kernel\{
 
 use App\Domain\Position\{
     Model\Position,
+    Model\Basis\ProceedsBase,
     Record\PositionRecord,
     ValueObjects\BaseQuantity,
     ValueObjects\PositionQuantity,
-    ValueObjects\ProceedsBase,
 };
 
 use App\Domain\Security\{

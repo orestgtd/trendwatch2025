@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domain\Position\ValueObjects;
+namespace App\Domain\Position\Model\Basis;
 
 use App\Domain\{
     Calculations\AddCost,

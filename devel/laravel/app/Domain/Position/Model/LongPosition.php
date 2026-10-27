@@ -10,8 +10,8 @@ use App\Domain\Confirmation\ValueObjects\{
 
 use App\Domain\Position\{
     Model\Position,
+    Model\Basis\CostBase,
     ValueObjects\BaseQuantity,
-    ValueObjects\CostBase,
     ValueObjects\PositionQuantity,
 };
 
