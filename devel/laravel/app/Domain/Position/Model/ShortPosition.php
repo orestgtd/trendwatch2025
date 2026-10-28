@@ -4,7 +4,6 @@ namespace App\Domain\Position\Model;
 
 use App\Domain\Confirmation\{
     Model\Confirmation,
-    ValueObjects\ProceedsAmount,
 };
 
 use App\Domain\Kernel\{
@@ -46,23 +45,23 @@ final class ShortPosition extends Position
         );
     }
 
-    public static function create(
-        SecurityInfo $securityInfo,
-        PositionQuantity $positionQuantity,
-        ProceedsAmount $totalProceeds,
-    ): self {
+    public static function createFrom(Confirmation $confirmation): self
+    {
+        $positionQuantity = PositionQuantity::fromTradeQuantity(
+            $confirmation->getTradeQuantity()
+        );
+
         return new self(
-            $securityInfo,
+            $confirmation->getSecurityInfo(),
             ProceedsBase::create(
                 BaseQuantity::fromPositionQuantity($positionQuantity),
-                $totalProceeds,
+                $confirmation->netProceeds(),
             ),
         );
     }
 
-    public static function fromRecord(
-        PositionRecord $record
-    ): self {
+    public static function restoreFrom(PositionRecord $record): self
+    {
         return new self(
             $record->securityInfo,
             ProceedsBase::fromPersisted(

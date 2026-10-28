@@ -14,8 +14,8 @@ final class BuildPositionFromRecord
     public static function from(PositionRecord $record): Position
     {
         return $record->positionType->delegate(
-            onLong: fn () => LongPosition::fromRecord($record),
-            onShort: fn () => ShortPosition::fromRecord($record),
+            onLong: fn () => LongPosition::restoreFrom($record),
+            onShort: fn () => ShortPosition::restoreFrom($record),
         );
     }
 }

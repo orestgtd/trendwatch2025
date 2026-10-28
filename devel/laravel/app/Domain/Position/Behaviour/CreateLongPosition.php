@@ -4,7 +4,6 @@ namespace App\Domain\Position\Behaviour;
 
 use App\Domain\{
     Confirmation\Model\Confirmation,
-    Position\ValueObjects\PositionQuantity,
     Position\Model\LongPosition,
     Position\Outcome\NewPositionCreated,
 };
@@ -18,13 +17,7 @@ final class CreateLongPosition
     {
         return Result::success(
             new NewPositionCreated(
-                LongPosition::create(
-                    $confirmation->getSecurityInfo(),
-                    PositionQuantity::fromTradeQuantity(
-                        $confirmation->getTradeQuantity()
-                    ),
-                    $confirmation->netCost(),
-                )
+                LongPosition::createFrom($confirmation)
             )
         );
     }

@@ -4,7 +4,6 @@ namespace App\Domain\Position\Model;
 
 use App\Domain\Confirmation\{
     Model\Confirmation,
-    ValueObjects\CostAmount,
 };
 
 use App\Domain\Kernel\{
@@ -46,23 +45,23 @@ final class LongPosition extends Position
         );
     }
 
-    public static function create(
-        SecurityInfo $securityInfo,
-        PositionQuantity $positionQuantity,
-        CostAmount $totalCost,
-    ): self {
+    public static function createFrom(Confirmation $confirmation): self
+    {
+        $positionQuantity = PositionQuantity::fromTradeQuantity(
+            $confirmation->getTradeQuantity()
+        );
+
         return new self(
-            $securityInfo,
+            $confirmation->getSecurityInfo(),
             CostBase::create(
                 BaseQuantity::fromPositionQuantity($positionQuantity),
-                $totalCost,
+                $confirmation->netCost(),
             ),
         );
     }
 
-    public static function fromRecord(
-        PositionRecord $record
-    ): self {
+    public static function restoreFrom(PositionRecord $record): self
+    {
         return new self(
             $record->securityInfo,
             CostBase::fromPersisted(
@@ -107,11 +106,9 @@ final class LongPosition extends Position
     /** @return Result<DecreasedHolding> */
     public function sellToDecrease(Confirmation $confirmation): Result
     {
-        $securityNumber = $confirmation->getSecurityNumber();
         $realizationDate = RealizationDate::fromTransactionDate(
             $confirmation->getTransactionDate()
         );
-        $tradeNumber = $confirmation->getTradeNumber();
         $tradeQuantity = $confirmation->getTradeQuantity();
         $baseQuantity = $this->getBaseQuantity();
 
@@ -121,15 +118,17 @@ final class LongPosition extends Position
         );
 
         $realizedGainBasis = RealizedGainBasis::create(
-            $securityNumber,
+            $confirmation->getSecurityNumber(),
             $realizationDate,
             PositionType::long(),
-            RealizationSource::trade($tradeNumber),
+            RealizationSource::trade(
+                $confirmation->getTradeNumber()
+            ),
             $baseQuantity,
             $tradeQuantity,
             $this->getUnitType(),
             $this->getTotalCost(),
-            $this->getTotalProceeds()
+            $this->getTotalProceeds(),
         );
 
         return Result::success(new DecreasedHolding(
