@@ -26,6 +26,7 @@ use App\Domain\Kernel\{
 use App\Domain\Position\{
     Model\Basis\PositionBasis,
     Outcome\PositionOutcome,
+    Outcome\NewPositionCreated,
     ValueObjects\BaseQuantity,
     ValueObjects\PositionQuantity,
 };
@@ -101,6 +102,28 @@ abstract class Position
     protected function __construct(
         private readonly SecurityInfo $securityInfo,
     ) {}
+
+    /** @return Result<NewPositionCreated> */
+    public static function open(Confirmation $confirmation): Result
+    {
+        return Result::success(new NewPositionCreated(
+            $confirmation->matchTradeAction(
+                onBuy: fn (Confirmation $c) => LongPosition::createFrom($c),
+                onSell: fn (Confirmation $c) => ShortPosition::createFrom($c),
+            )
+        ));
+    }
+
+    /** @return Result<PositionOutcome> */
+    public function apply(Confirmation $confirmation): Result
+    {
+        return $confirmation->matchOrderAction(
+            onBuyToOpen: fn (Confirmation $c) => $this->buyToIncrease($c),
+            onBuyToClose: fn (Confirmation $c) => $this->buyToDecrease($c),
+            onSellToOpen: fn (Confirmation $c) => $this->sellToIncrease($c),
+            onSellToClose: fn (Confirmation $c) => $this->sellToDecrease($c),
+        );
+    }
 
     public function expire(Date $asOf): ExpirationOutcome
     {

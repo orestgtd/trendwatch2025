@@ -8,7 +8,6 @@ use App\Application\Contracts\{
 };
 
 use App\Application\Procedures\ProcessTradeConfirmation\{
-    Events\RealizedGainCreated,
     Events\TradeConfirmationCreated,
     Lookups\PositionLookup,
 };
@@ -19,7 +18,6 @@ use App\Domain\Position\{
     Outcome\IncreasedHolding,
     Outcome\NewPositionCreated,
     Outcome\PositionOutcome,
-    PositionManager,
 };
 
 use App\Domain\RealizedGain\{
@@ -34,8 +32,6 @@ final class ApplyTradeToPosition
         private readonly PositionLookup $lookup,
         private readonly PositionRepositoryContract $position_repository,
         private readonly RealizedGainRepositoryContract $realized_gain_repository,
-        private PositionManager $manager,
-
     ) {}
 
     public function handle(TradeConfirmationCreated $event): void
@@ -44,11 +40,8 @@ final class ApplyTradeToPosition
 
         $this->lookup->matchBySecurityNumber(
             $confirmation->getSecurityNumber(),
-            onNotFound: fn() => $this->manager->createPosition($confirmation),
-            onExists: fn(Position $position) => $confirmation->matchPositionEffect(
-                onOpen: fn() => $this->manager->increasePosition($confirmation, $position),
-                onClose: fn() => $this->manager->decreasePosition($confirmation, $position)
-            )
+            onNotFound: fn () => Position::open($confirmation),
+            onExists: fn (Position $position) => $position->apply($confirmation),
         )->onSuccess(
             fn (PositionOutcome $outcome) => $this->tapOutcome($outcome)
         );

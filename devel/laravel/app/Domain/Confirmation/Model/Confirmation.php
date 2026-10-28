@@ -121,6 +121,32 @@ final readonly class Confirmation
 
     /**
      * @template T
+     * @param callable(Confirmation):T $onBuyToOpen
+     * @param callable(Confirmation):T $onBuyToClose
+     * @param callable(Confirmation):T $onSellToOpen
+     * @param callable(Confirmation):T $onSellToClose
+     * @return T
+     */
+    public function matchOrderAction(
+        callable $onBuyToOpen,
+        callable $onBuyToClose,
+        callable $onSellToOpen,
+        callable $onSellToClose,
+    ): mixed {
+        return $this->matchPositionEffect(
+            onOpen: fn () => $this->matchTradeAction(
+                onBuy: fn () => $onBuyToOpen($this),
+                onSell: fn () => $onSellToOpen($this),
+            ),
+            onClose: fn () => $this->matchTradeAction(
+                onBuy: fn () => $onBuyToClose($this),
+                onSell: fn () => $onSellToClose($this),
+            ),
+        );
+    }
+
+    /**
+     * @template T
      * @param callable(Confirmation):T $onOpen
      * @param callable(Confirmation):T $onClose
      * @return T

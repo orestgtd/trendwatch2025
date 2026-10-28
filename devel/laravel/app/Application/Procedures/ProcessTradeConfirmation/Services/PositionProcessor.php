@@ -8,7 +8,6 @@ use App\Application\{
 
 use App\Domain\{
     Confirmation\Model\Confirmation,
-    Position\PositionManager,
     Position\Model\Position,
     Position\Outcome\PositionOutcome,
 };
@@ -19,7 +18,6 @@ final class PositionProcessor
 {
     public function __construct(
         private PositionLookup $lookup,
-        private PositionManager $manager,
     ) {}
 
     /** @return Result<PositionOutcome> */
@@ -27,11 +25,8 @@ final class PositionProcessor
     {
         return $this->lookup->matchBySecurityNumber(
             $confirmation->getSecurityNumber(),
-            onNotFound: fn() => $this->manager->createPosition($confirmation),
-            onExists: fn(Position $position) => $confirmation->matchPositionEffect(
-                onOpen: fn() => $this->manager->increasePosition($confirmation, $position),
-                onClose: fn() => $this->manager->decreasePosition($confirmation, $position)
-            )
+            onNotFound: fn () => Position::open($confirmation),
+            onExists: fn (Position $position) => $position->apply($confirmation),
         );
     }
 }
