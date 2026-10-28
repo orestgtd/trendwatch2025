@@ -34,7 +34,7 @@ use App\Domain\Security\{
     ValueObjects\SecurityInfo,
 };
 
-final class Confirmation
+final readonly class Confirmation
 {
     private function __construct(
         private SecurityInfo $securityInfo,
@@ -46,16 +46,7 @@ final class Confirmation
         private UnitPrice $unitPrice,
         private Commission $commission,
         private UsTax $usTax,
-    ) {
-        $this->securityInfo = $securityInfo;
-        $this->tradeNumber = $tradeNumber;
-        $this->transactionDate = $transactionDate;
-        $this->positionEffect = $positionEffect;
-        $this->tradeQuantity = $tradeQuantity;
-        $this->unitPrice = $unitPrice;
-        $this->commission = $commission;
-        $this->usTax = $usTax;
-    }
+    ) {}
 
     public static function create(
         SecurityInfo $securityInfo,
