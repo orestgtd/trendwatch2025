@@ -265,3 +265,123 @@ it('creates realized gain when closing position', function() {
         ],
     ]);
 });
+
+it('accumulates proceeds when partially selling a long position', function() {
+
+    // GIVEN: opening purchase
+    $openingTrade = [
+        'trade_number' => '004201',
+        'transaction_date' => '2022-05-16',
+        'security_number' => '151447',
+        'symbol' => 'CVE',
+        'description' => "CENOVUS ENERGY INC",
+        'trade_action' => 'BUY',
+        'position_effect' => 'OPEN',
+        'trade_quantity' => 100,
+        'unit_type' => 'SHARES',
+        'unit_price' => '10.00',
+        'commission' => '9.99',
+        'us_tax' => '0.02',
+        'expiration_date' => null,
+        // cost => 100 x 10 + 9.99 + 0.02 = 1010.01
+    ];
+
+    // GIVEN: partial sale on the same security
+    $partialSale = [
+        'trade_number' => '004202',
+        'transaction_date' => '2022-05-20',
+        'security_number' => '151447',
+        'symbol' => 'CVE',
+        'description' => "CENOVUS ENERGY INC",
+        'trade_action' => 'SELL',
+        'position_effect' => 'CLOSE',
+        'trade_quantity' => 40,
+        'unit_type' => 'SHARES',
+        'unit_price' => '12.00',
+        'commission' => '9.99',
+        'us_tax' => '0.02',
+        'expiration_date' => null,
+        // proceeds => 40 x 12 - 9.99 - 0.02 = 469.99
+    ];
+
+    // WHEN & THEN: submit opening trade
+    $this->givenTradeData($openingTrade);
+    $this->whenSubmittingTrades();
+    $this->thenTheResponseIsSuccessful('Opening trade failed: ' . $openingTrade['symbol']);
+
+    // WHEN & THEN: submit partial sale
+    $this->givenTradeData($partialSale);
+    $this->whenSubmittingTrades();
+    $this->thenTheResponseIsSuccessful('Partial sale failed: ' . $partialSale['symbol']);
+
+    // THEN: remaining quantity, original cost and sale proceeds are persisted
+    $this->thenTheDatabaseContainsPositions([
+        [
+            'security_number' => '151447',
+            'position_quantity' => 60,
+            'total_cost_amount' => '1010.01',     // 100 * 10.00 + 9.99 + 0.02
+            'total_cost_currency' => 'USD',
+            'total_proceeds_amount' => '469.99',  // 40 * 12.00 - 9.99 - 0.02
+            'total_proceeds_currency' => 'USD',
+        ],
+    ]);
+});
+
+it('accumulates proceeds when adding to a short position', function() {
+
+    // GIVEN: opening short sale
+    $openingTrade = [
+        'trade_number' => '004101',
+        'transaction_date' => '2022-05-16',
+        'security_number' => '151447',
+        'symbol' => 'CVE',
+        'description' => "CENOVUS ENERGY INC",
+        'trade_action' => 'SELL',
+        'position_effect' => 'OPEN',
+        'trade_quantity' => 100,
+        'unit_type' => 'SHARES',
+        'unit_price' => '10.00',
+        'commission' => '9.99',
+        'us_tax' => '0.02',
+        'expiration_date' => null,
+        // proceeds => 100 * 10.00 - 9.99 - 0.02 = 989.99
+    ];
+
+    // GIVEN: additional short sale on the same security
+    $additionalTrade = [
+        'trade_number' => '004102',
+        'transaction_date' => '2022-05-20',
+        'security_number' => '151447',
+        'symbol' => 'CVE',
+        'description' => "CENOVUS ENERGY INC",
+        'trade_action' => 'SELL',
+        'position_effect' => 'OPEN',
+        'trade_quantity' => 50,
+        'unit_type' => 'SHARES',
+        'unit_price' => '12.00',
+        'commission' => '9.99',
+        'us_tax' => '0.02',
+        'expiration_date' => null,
+        // proceeds => 50 * 12 - 9.99 - 0.02 = 589.99
+    ];
+
+    // WHEN & THEN: submit opening trade
+    $this->givenTradeData($openingTrade);
+    $this->whenSubmittingTrades();
+    $this->thenTheResponseIsSuccessful('Opening trade failed: ' . $openingTrade['symbol']);
+
+    // WHEN & THEN: submit additional trade
+    $this->givenTradeData($additionalTrade);
+    $this->whenSubmittingTrades();
+    $this->thenTheResponseIsSuccessful('Additional trade failed: ' . $additionalTrade['symbol']);
+
+    // THEN: proceeds from both sales are persisted
+    $this->thenTheDatabaseContainsPositions([
+        [
+            'security_number' => '151447',
+            'position_quantity' => 150,
+            'total_proceeds_amount' => '1579.98', // 989.99 + 589.99
+            'total_proceeds_currency' => 'USD',
+        ],
+    ]);
+});

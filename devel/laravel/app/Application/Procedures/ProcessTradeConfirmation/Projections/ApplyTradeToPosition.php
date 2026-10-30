@@ -70,7 +70,8 @@ final class ApplyTradeToPosition
         $this->position_repository->updateHolding(
             $position->getSecurityNumber(),
             $position->getPositionQuantity(),
-            $position->getTotalCost()
+            $position->getTotalCost(),
+            $position->getTotalProceeds(),
         );
     }
 

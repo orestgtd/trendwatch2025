@@ -6,6 +6,7 @@ use App\Foundation\Date;
 
 use App\Domain\{
     Confirmation\ValueObjects\CostAmount,
+    Confirmation\ValueObjects\ProceedsAmount,
     Kernel\Identifiers\SecurityNumber,
     Position\Model\Position,
     Position\Record\PositionRecord,
@@ -17,7 +18,11 @@ interface PositionRepositoryContract
     // Commands
     public function delete(Position $position): void;
     public function insert(Position $position): void;
-    public function updateHolding(SecurityNumber $securityNumber, PositionQuantity $quantity, CostAmount $totalCost): void;
+    public function updateHolding(
+        SecurityNumber $securityNumber,
+        PositionQuantity $quantity,
+        CostAmount $totalCost,
+        ProceedsAmount $totalProceeds): void;
     public function updateQuantity(SecurityNumber $securityNumber, PositionQuantity $quantity): void;
 
     // Queries
