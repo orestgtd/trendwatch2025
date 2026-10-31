@@ -24,7 +24,9 @@ class ExpirePositionsController
         $result = $this->usecase->handle($asOf);
 
         return response()->json([
-            'expired_count' => $result->expiredCount(),
+            'data' => [
+                'expired_count' => $result->expiredCount(),
+            ],
         ]);
     }
 }

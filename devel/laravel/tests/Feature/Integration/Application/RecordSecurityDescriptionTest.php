@@ -11,9 +11,8 @@ use Tests\Support\{
 uses(
     ConfirmationsApiGivenWhenThen::class,
     DatabaseHasGivenWhenThen::class,
+    RefreshDatabase::class,
 );
-
-uses(RefreshDatabase::class);
 
 it('records variations successfully', function() {
 

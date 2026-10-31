@@ -13,4 +13,11 @@ trait PositionsApiGivenWhenThen
     {
         $this->response = $this->postJson('/api/beta/positions/expire', ['asof' => $asOf]);
     }
+
+    /** ---------------- THEN ---------------- */
+
+    protected function thenTheExpiredCountIs(int $expected): void
+    {
+        $this->response->assertJsonPath('data.expired_count', $expected);
+    }
 }

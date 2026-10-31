@@ -3,6 +3,7 @@
 namespace Tests\Feature\Integration\Application;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+
 use Tests\Support\{
     ConfirmationsApiGivenWhenThen,
     DatabaseHasGivenWhenThen,
@@ -13,9 +14,8 @@ uses(
     ConfirmationsApiGivenWhenThen::class,
     DatabaseHasGivenWhenThen::class,
     PositionsApiGivenWhenThen::class,
+    RefreshDatabase::class,
 );
-
-uses(RefreshDatabase::class);
 
 it('sets position quantity to zero when position expires', function () {
 
@@ -47,6 +47,7 @@ it('sets position quantity to zero when position expires', function () {
     // THEN: the position quantity should be zero
 
     $this->thenTheResponseIsSuccessful();
+    $this->thenTheExpiredCountIs(1);
     $this->thenTheDatabaseContainsPositions([
         [
             'security_number' => '7653ZG',
