@@ -9,6 +9,8 @@ use App\Application\Procedures\{
     Expiration\Projections\ApplyExpirationToPosition,
     Expiration\Projections\ApplyExpirationToRealizedGain,
     ProcessTradeConfirmation\Events\RealizedGainCreated,
+    ProcessTradeConfirmation\Events\PositionChanged,
+    ProcessTradeConfirmation\Events\SecurityChanged,
     ProcessTradeConfirmation\Events\TradeConfirmationCreated,
     // ProcessTradeConfirmation\Projections\ApplyRealizedGain,
     ProcessTradeConfirmation\Projections\ApplyTradeToSecurity,
@@ -27,9 +29,13 @@ class EventServiceProvider extends ServiceProvider
         //     ApplyRealizedGain::class,
         // ],
         TradeConfirmationCreated::class => [
-            ApplyTradeToSecurity::class,
-            ApplyTradeToPosition::class,
             RecordTradeFromConfirmation::class,
+        ],
+        PositionChanged::class => [
+            ApplyTradeToPosition::class,
+        ],
+        SecurityChanged::class => [
+            ApplyTradeToSecurity::class,
         ],
     ];
 }
