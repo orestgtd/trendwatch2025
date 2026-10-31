@@ -3,9 +3,18 @@
 namespace Tests\Feature\Integration\Application;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Support\ConfirmationsApiGivenWhenThen;
+use Tests\Support\{
+    ConfirmationsApiGivenWhenThen,
+    DatabaseHasGivenWhenThen,
+    PositionsApiGivenWhenThen,
+};
 
-uses(ConfirmationsApiGivenWhenThen::class);
+uses(
+    ConfirmationsApiGivenWhenThen::class,
+    DatabaseHasGivenWhenThen::class,
+    PositionsApiGivenWhenThen::class,
+);
+
 uses(RefreshDatabase::class);
 
 it('sets position quantity to zero when position expires', function () {

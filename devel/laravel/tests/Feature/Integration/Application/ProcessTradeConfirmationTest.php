@@ -3,9 +3,16 @@
 namespace Tests\Feature\Integration\Application;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Support\ConfirmationsApiGivenWhenThen;
+use Tests\Support\{
+    ConfirmationsApiGivenWhenThen,
+    DatabaseHasGivenWhenThen,
+};
 
-uses(ConfirmationsApiGivenWhenThen::class);
+uses(
+    ConfirmationsApiGivenWhenThen::class,
+    DatabaseHasGivenWhenThen::class,
+);
+
 uses(RefreshDatabase::class);
 
 it('imports multiple trades successfully', function() {
