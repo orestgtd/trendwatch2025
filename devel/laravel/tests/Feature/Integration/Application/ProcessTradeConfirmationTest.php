@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Integration;
+namespace Tests\Feature\Integration\Application;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\ConfirmationsApiGivenWhenThen;
