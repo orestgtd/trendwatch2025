@@ -15,11 +15,8 @@ use App\Domain\Confirmation\ValueObjects\{
 
 use App\Domain\Kernel\{
     Identifiers\TradeNumber,
+    SecurityInfo\SecurityInfo,
     Values\TransactionDate,
-};
-
-use App\Domain\Security\{
-    ValueObjects\SecurityInfo,
 };
 
 final class BuildNewConfirmation

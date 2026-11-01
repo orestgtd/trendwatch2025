@@ -4,6 +4,7 @@ namespace App\Domain\Confirmation\Record;
 
 use App\Domain\Kernel\{
     Identifiers\TradeNumber,
+    SecurityInfo\SecurityInfo,
     Values\TransactionDate,
 };
 
@@ -14,10 +15,6 @@ use App\Domain\Confirmation\ValueObjects\{
     TradeQuantity,
     UnitPrice,
     UsTax,
-};
-
-use App\Domain\Security\{
-    ValueObjects\SecurityInfo,
 };
 
 final class ConfirmationRecord

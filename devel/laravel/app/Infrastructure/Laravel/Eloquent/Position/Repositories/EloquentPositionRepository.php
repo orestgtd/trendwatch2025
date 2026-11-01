@@ -10,11 +10,11 @@ use App\Domain\{
     Confirmation\ValueObjects\CostAmount,
     Confirmation\ValueObjects\ProceedsAmount,
     Kernel\Identifiers\SecurityNumber,
+    Kernel\SecurityInfo\SecurityInfo,
     Position\Model\Position,
     Position\Record\PositionRecord,
     Position\ValueObjects\PositionQuantity,
     Security\Expiration\ExpirationRule,
-    Security\ValueObjects\SecurityInfo,
 };
 
 use App\Infrastructure\Laravel\Eloquent\Position\{

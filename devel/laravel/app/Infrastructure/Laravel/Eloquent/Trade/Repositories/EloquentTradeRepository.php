@@ -10,8 +10,8 @@ use App\Domain\{
     Confirmation\Model\Confirmation,
     Confirmation\Record\ConfirmationRecord,
     Kernel\Identifiers\TradeNumber,
+    Kernel\SecurityInfo\SecurityInfo,
     Security\Expiration\ExpirationRule,
-    Security\ValueObjects\SecurityInfo,
 };
 
 use App\Infrastructure\Laravel\Eloquent\Trade\{

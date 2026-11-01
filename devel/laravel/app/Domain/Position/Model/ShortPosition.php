@@ -7,6 +7,7 @@ use App\Domain\Confirmation\{
 };
 
 use App\Domain\Kernel\{
+    SecurityInfo\SecurityInfo,
     Values\PositionType,
     Values\RealizationDate,
 };
@@ -24,10 +25,6 @@ use App\Domain\Position\{
 use App\Domain\RealizedGain\{
     Model\RealizedGainBasis,
     ValueObjects\RealizationSource,
-};
-
-use App\Domain\Security\{
-    ValueObjects\SecurityInfo,
 };
 
 use App\Foundation\{

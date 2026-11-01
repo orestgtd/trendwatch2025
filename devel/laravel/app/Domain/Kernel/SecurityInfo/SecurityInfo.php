@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domain\Security\ValueObjects;
+namespace App\Domain\Kernel\SecurityInfo;
 
 use App\Domain\Kernel\{
     Identifiers\SecurityNumber,
@@ -11,6 +11,7 @@ use App\Domain\Kernel\{
 
 use App\Domain\Security\{
     Expiration\ExpirationRule,
+    ValueObjects\Description,
 };
 
 use App\Foundation\Date;

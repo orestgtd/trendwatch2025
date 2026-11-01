@@ -7,16 +7,16 @@ use Illuminate\Database\Eloquent\{
     Model,
 };
 
-use App\Domain\Kernel\Identifiers\{
-    SecurityNumber,
-    Symbol,
+use App\Domain\Kernel\{
+    Identifiers\SecurityNumber,
+    Identifiers\Symbol,
+    SecurityInfo\SecurityInfo,
 };
 
 use App\Domain\{
     Security\ValueObjects\Description,
     Kernel\Values\ExpirationDate,
     Security\Expiration\ExpirationRule,
-    Security\ValueObjects\SecurityInfo,
     Kernel\Values\UnitType,
 };
 

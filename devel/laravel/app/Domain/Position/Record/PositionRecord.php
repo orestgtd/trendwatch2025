@@ -8,15 +8,12 @@ use App\Domain\Confirmation\{
 };
 
 use App\Domain\Kernel\{
+    SecurityInfo\SecurityInfo,
     Values\PositionType,
 };
 
 use App\Domain\Position\{
     ValueObjects\PositionQuantity,
-};
-
-use App\Domain\Security\{
-    ValueObjects\SecurityInfo,
 };
 
 final class PositionRecord

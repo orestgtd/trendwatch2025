@@ -10,6 +10,7 @@ use App\Domain\Confirmation\ValueObjects\{
 use App\Domain\Position\{
     Builders\BuildPositionFromRecord,
     Model\Position,
+    Record\PositionRecord,
     ValueObjects\PositionQuantity,
 };
 
@@ -18,15 +19,15 @@ use App\Domain\Kernel\{
     Identifiers\Symbol,
     Money\Currency,
     Money\MoneyAmount,
+    SecurityInfo\SecurityInfo,
     Values\ExpirationDate,
     Values\PositionType,
     Values\UnitType,
 };
-use App\Domain\Position\Record\PositionRecord;
+
 use App\Domain\Security\{
     Expiration\ExpirationRule,
     ValueObjects\Description,
-    ValueObjects\SecurityInfo,
 };
 
 use App\Foundation\Date;

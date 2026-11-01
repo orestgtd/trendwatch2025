@@ -18,6 +18,7 @@ use App\Domain\Kernel\{
     Identifiers\Symbol,
     Identifiers\TradeNumber,
     Money\Currency,
+    SecurityInfo\SecurityInfo,
     Values\ExpirationDate,
     Values\TransactionDate,
     Values\UnitType,
@@ -26,7 +27,6 @@ use App\Domain\Kernel\{
 use App\Domain\Security\{
     Expiration\ExpirationRule,
     ValueObjects\Description,
-    ValueObjects\SecurityInfo,
 };
 
 use App\Foundation\{

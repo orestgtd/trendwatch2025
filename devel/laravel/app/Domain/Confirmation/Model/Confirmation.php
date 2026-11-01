@@ -24,6 +24,7 @@ use App\Domain\Kernel\{
     Identifiers\SecurityNumber,
     Identifiers\Symbol,
     Identifiers\TradeNumber,
+    SecurityInfo\SecurityInfo,
     Values\ExpirationDate,
     Values\TransactionDate,
     Values\UnitType,
@@ -31,7 +32,6 @@ use App\Domain\Kernel\{
 
 use App\Domain\Security\{
     ValueObjects\Description,
-    ValueObjects\SecurityInfo,
 };
 
 final readonly class Confirmation

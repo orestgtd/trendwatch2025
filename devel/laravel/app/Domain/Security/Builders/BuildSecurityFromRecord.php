@@ -2,13 +2,16 @@
 
 namespace App\Domain\Security\Builders;
 
+use App\Domain\Kernel\{
+    SecurityInfo\SecurityInfo,
+};
+
 use App\Domain\Security\{
     Expiration\ExpirationRule,
     Model\EquitySecurity,
     Model\OptionSecurity,
     Model\Security,
     Record\SecurityRecord,
-    ValueObjects\SecurityInfo,
 };
 
 final class BuildSecurityFromRecord

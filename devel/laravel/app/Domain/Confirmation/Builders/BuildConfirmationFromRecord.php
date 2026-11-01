@@ -2,9 +2,9 @@
 
 namespace App\Domain\Confirmation\Builders;
 
-use App\Domain\Confirmation\{
-    Model\Confirmation,
-    Record\ConfirmationRecord,
+use App\Domain\{
+    Confirmation\Model\Confirmation,
+    Confirmation\Record\ConfirmationRecord,
 };
 
 final class BuildConfirmationFromRecord

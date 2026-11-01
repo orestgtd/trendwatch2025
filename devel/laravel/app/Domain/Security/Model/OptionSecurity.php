@@ -2,10 +2,10 @@
 
 namespace App\Domain\Security\Model;
 
-use App\Domain\Security\{
-    Model\Security,
-    ValueObjects\SecurityInfo,
-    ValueObjects\Variations\VariationsInterface,
+use App\Domain\{
+    Kernel\SecurityInfo\SecurityInfo,
+    Security\Model\Security,
+    Security\ValueObjects\Variations\VariationsInterface,
 };
 
 final class OptionSecurity extends Security

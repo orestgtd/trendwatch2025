@@ -17,6 +17,7 @@ use App\Domain\Expiration\{
 use App\Domain\Kernel\{
     Identifiers\SecurityNumber,
     Identifiers\Symbol,
+    SecurityInfo\SecurityInfo,
     Values\ExpirationDate,
     Values\PositionType,
     Values\RealizationDate,
@@ -38,7 +39,6 @@ use App\Domain\RealizedGain\{
 
 use App\Domain\Security\{
     ValueObjects\Description,
-    ValueObjects\SecurityInfo,
 };
 
 use App\Foundation\{

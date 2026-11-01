@@ -5,6 +5,7 @@ namespace App\Domain\Security\Builders;
 use App\Domain\Kernel\{
     Identifiers\SecurityNumber,
     Identifiers\Symbol,
+    SecurityInfo\SecurityInfo,
     Values\ExpirationDate,
     Values\UnitType,
 };
@@ -15,7 +16,6 @@ use App\Domain\Security\{
     Model\OptionSecurity,
     Model\Security,
     ValueObjects\Description,
-    ValueObjects\SecurityInfo,
     ValueObjects\Variations\VariationsInterface,
 };
 

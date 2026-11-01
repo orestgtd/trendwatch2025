@@ -7,25 +7,25 @@ use App\Domain\Confirmation\{
     ValueObjects\ProceedsAmount,
 };
 
-use App\Domain\Position\{
-    Record\PositionRecord,
-    ValueObjects\PositionQuantity,
-};
-
 use App\Domain\Kernel\{
     Identifiers\SecurityNumber,
     Identifiers\Symbol,
     Money\Currency,
     Money\MoneyAmount,
+    SecurityInfo\SecurityInfo,
     Values\ExpirationDate,
     Values\PositionType,
     Values\UnitType,
 };
 
+use App\Domain\Position\{
+    Record\PositionRecord,
+    ValueObjects\PositionQuantity,
+};
+
 use App\Domain\Security\{
     Expiration\ExpirationRule,
     ValueObjects\Description,
-    ValueObjects\SecurityInfo,
 };
 
 use App\Foundation\Date;
