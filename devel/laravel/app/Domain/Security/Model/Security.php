@@ -6,6 +6,7 @@ use App\Domain\Kernel\{
     Identifiers\SecurityNumber,
     Identifiers\Symbol,
     SecurityInfo\SecurityInfo,
+    Values\ExpirationDate,
     Values\UnitType,
 };
 
@@ -55,5 +56,16 @@ abstract class Security
         $this->variations = $this->variations->add($incomingDescription);
 
         return new VariationAdded($this);
+    }
+
+    /**
+     * @template T
+     * @param callable(ExpirationDate): T $onExpiresOn
+     * @param callable(): T $onNeverExpires
+     * @return T
+     */
+    public function matchExpiration(callable $onExpiresOn, callable $onNeverExpires): mixed
+    {
+        return $this->info->matchExpiration($onExpiresOn, $onNeverExpires);
     }
 }

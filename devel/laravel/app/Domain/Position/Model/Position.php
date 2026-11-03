@@ -90,7 +90,6 @@ abstract class Position
 
     /** Delegate to securityInfo */
     public function getDescription(): Description { return $this->securityInfo->canonicalDescription; }
-    public function getExpirationDate(): ExpirationDate { return $this->securityInfo->getExpirationDate(); }
     public function getSecurityNumber(): SecurityNumber { return $this->securityInfo->securityNumber; }
     public function getSymbol(): Symbol { return $this->securityInfo->symbol; }
     public function getUnitType(): UnitType { return $this->securityInfo->unitType; }
@@ -127,18 +126,21 @@ abstract class Position
 
     public function expire(Date $asOf): ExpirationOutcome
     {
-        if (! $this->isExpiredAsOf($asOf))
-        {
-            return PositionNotExpired::create($this);
-        }
+        return $this->matchExpiration(
+            onExpiresOn: fn (ExpirationDate $date) => $date->isExpiredAsOf($asOf)
+                ? $this->expireOn($date)
+                : PositionNotExpired::create($this),
+            onNeverExpires: fn () => PositionNotExpired::create($this),
+        );
+    }
 
+    private function expireOn(ExpirationDate $date): PositionExpired
+    {
         $realizedGainBasis = RealizedGainBasis::create(
             $this->getSecurityNumber(),
-            RealizationDate::fromExpirationDate(
-                $this->getExpirationDate()
-            ),
+            RealizationDate::fromExpirationDate($date),
             $this->getPositionType(),
-            RealizationSource::expiration($this->getExpirationDate()),
+            RealizationSource::expiration($date),
             $this->getBaseQuantity(),
             $this->getPositionQuantity()->toTradeQuantity(),
             $this->getUnitType(),
@@ -146,9 +148,25 @@ abstract class Position
             $this->getTotalProceeds()
         );
 
-        $this->basis()->expire();
+        $this->expireBasis();
 
         return PositionExpired::create($this, $realizedGainBasis);
+    }
+
+    private function expireBasis(): void
+    {
+        $this->basis()->expire();
+    }
+
+    /**
+     * @template T
+     * @param callable(ExpirationDate): T $onExpiresOn
+     * @param callable(): T $onNeverExpires
+     * @return T
+     */
+    public function matchExpiration(callable $onExpiresOn, callable $onNeverExpires): mixed
+    {
+        return $this->securityInfo->matchExpiration($onExpiresOn, $onNeverExpires);
     }
 
     // abstract public function markClosed(): void;

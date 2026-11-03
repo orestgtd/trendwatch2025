@@ -31,13 +31,19 @@ use App\Domain\Security\{
 
 use App\Foundation\{
     Collection,
+    Maybe,
     Result
 };
 
 final class ParsedTradeRequestDto extends AbstractParsedRequestDto
 {
     private function __construct(
-        public readonly SecurityInfo $securityInfo,
+        public readonly SecurityNumber $securityNumber,
+        public readonly Symbol $symbol,
+        public readonly Description $description,
+        public readonly UnitType $unitType,
+        /** @var Maybe<ExpirationDate> */
+        public readonly Maybe $expirationDate,
         public readonly TradeNumber $tradeNumber,
         public readonly TransactionDate $transactionDate,
         public readonly TradeAction $tradeAction,
@@ -64,27 +70,30 @@ final class ParsedTradeRequestDto extends AbstractParsedRequestDto
             'unit_price'       => UnitPrice::tryFrom($validatedDto->unitPrice, Currency::default()),
             'commission'       => Commission::tryFromOrZero($validatedDto->commission, Currency::default()),
             'us_tax'           => UsTax::tryFromOrZero($validatedDto->usTax, Currency::default()),
-            'expiration_date'  => ExpirationDate::tryFrom($validatedDto->expirationDate),
+            'expiration_date'  => ExpirationDate::tryFromOrNone($validatedDto->expirationDate),
         ]);
 
-        return self::processCollection($collection)->map(
-            fn (array $values) => new self(
-                SecurityInfo::from(
-                    $values['security_number'],
-                    $values['symbol'],
-                    $values['description'],
-                    $values['trade_unit_type'],
-                    ExpirationRule::fromNullableDate($values['expiration_date'])
-                ),
-                $values['trade_number'],
-                $values['transaction_date'],
-                $values['trade_action'],
-                $values['position_effect'],
-                $values['trade_quantity'],
-                $values['unit_price'],
-                $values['commission'],
-                $values['us_tax'],
-            )
+        return self::processCollection($collection)
+            ->map(self::fromParsedValues(...));
+    }
+
+    /** @param array<string, mixed> $values */
+    private static function fromParsedValues(array $values): self
+    {
+        return new self(
+            $values['security_number'],
+            $values['symbol'],
+            $values['description'],
+            $values['trade_unit_type'],
+            $values['expiration_date'],
+            $values['trade_number'],
+            $values['transaction_date'],
+            $values['trade_action'],
+            $values['position_effect'],
+            $values['trade_quantity'],
+            $values['unit_price'],
+            $values['commission'],
+            $values['us_tax'],
         );
     }
 

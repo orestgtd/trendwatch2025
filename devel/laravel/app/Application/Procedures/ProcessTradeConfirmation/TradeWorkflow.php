@@ -3,7 +3,7 @@
 namespace App\Application\Procedures\ProcessTradeConfirmation;
 
 use App\Application\Procedures\ProcessTradeConfirmation\{
-    Dto\ParsedTradeData,
+    Dto\AssembledTradeData,
     Outcomes\TradeProcessingOutcomes,
     Outcomes\TradeRequestOutcomes,
     Services\PositionProcessor,
@@ -12,6 +12,7 @@ use App\Application\Procedures\ProcessTradeConfirmation\{
 };
 
 use App\Domain\{
+    Confirmation\Outcome\ConfirmationOutcome,
     Position\Outcome\PositionOutcome,
 };
 
@@ -26,42 +27,36 @@ final class TradeWorkflow
     ) {}
 
     /** @return Result<TradeProcessingOutcomes> */
-    public function process(ParsedTradeData $parsed): Result
+    public function process(AssembledTradeData $data): Result
     {
-        return $this->processRequest($parsed)
-            ->bind(
-                fn (TradeRequestOutcomes $outcomes) => $this->computeExecutionOutcome($outcomes)
-            );
+        return $this->determineConfirmationOutcome($data)
+            ->bind(fn (ConfirmationOutcome $confirmation) => $this->determineSecurityOutcome($data, $confirmation))
+            ->bind(fn (TradeRequestOutcomes $outcomes) => $this->determinePositionOutcome($outcomes));
+    }
+
+    /** @return Result<ConfirmationOutcome> */
+    private function determineConfirmationOutcome(AssembledTradeData $data): Result
+    {
+        return $this->tradeService->processConfirmationRequest($data->trade, $data->securityInfo);
     }
 
     /** @return Result<TradeRequestOutcomes> */
-    private function processRequest(ParsedTradeData $parsed): Result
+    private function determineSecurityOutcome(AssembledTradeData $data, ConfirmationOutcome $confirmationOutcome): Result
     {
-        $resultConfirmationOutcome = $this->tradeService->processConfirmationRequest($parsed->trade);
-        if ($resultConfirmationOutcome->isFailure()) {
-            return Result::failure($resultConfirmationOutcome->getError());
-        }
-
-        $resultSecurityOutcome = $this->securityService->processSecurityRequest($parsed->security);
-        if ($resultSecurityOutcome->isFailure()) {
-            return Result::failure($resultSecurityOutcome->getError());
-        }
-
-        return Result::success(
-            new TradeRequestOutcomes(
-                $resultConfirmationOutcome->getValue(),
-                $resultSecurityOutcome->getValue()
-            )
-        );
+        return $this->securityService->processSecurityRequest($data->security)
+            ->map(fn ($securityOutcome) =>
+                new TradeRequestOutcomes($confirmationOutcome, $securityOutcome)
+            );
     }
 
     /** @return Result<TradeProcessingOutcomes> */
-    private function computeExecutionOutcome(TradeRequestOutcomes $requestOutcomes): Result
+    private function determinePositionOutcome(TradeRequestOutcomes $requestOutcomes): Result
     {
         return $this->positionProcessor->computePositionOutcome(
             $requestOutcomes->getConfirmation(),
         )->map(
-            fn (PositionOutcome $po) => new TradeProcessingOutcomes($requestOutcomes, $po)
+            fn (PositionOutcome $positionOutcome) =>
+                new TradeProcessingOutcomes($requestOutcomes, $positionOutcome)
         );
     }
 }

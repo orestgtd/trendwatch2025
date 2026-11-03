@@ -11,6 +11,7 @@ use App\Application\{
 };
 
 use App\Domain\{
+    Kernel\Values\ExpirationDate,
     Position\Model\Position,
 };
 
@@ -55,7 +56,10 @@ class PositionController
             'quantity' => (string) $position->getPositionQuantity(),
             'cost' => (string) $position->getTotalCost(),
             'proceeds' => (string) $position->getTotalProceeds(),
-            'expiration_date' => (string) $position->getExpirationDate(),
+            'expiration_date' => $position->matchExpiration(
+                onExpiresOn: fn (ExpirationDate $date) => (string) $date,
+                onNeverExpires: fn () => '',
+            ),
         ];
     }
 }

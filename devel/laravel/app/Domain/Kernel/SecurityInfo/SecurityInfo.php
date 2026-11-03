@@ -43,6 +43,19 @@ final class SecurityInfo
         );
     }
 
-    public function getExpirationDate(): ExpirationDate { return $this->expirationRule->getExpirationDate(); }
-    public function isExpiredAsOf(Date $asOf): bool { return $this->expirationRule->isExpiredAsOf($asOf); }
+    /**
+     * @template T
+     * @param callable(ExpirationDate): T $onExpiresOn
+     * @param callable(): T $onNeverExpires
+     * @return T
+     */
+    public function matchExpiration(callable $onExpiresOn, callable $onNeverExpires): mixed
+    {
+        return $this->expirationRule->match($onExpiresOn, $onNeverExpires);
+    }
+
+    public function isExpiredAsOf(Date $asOf): bool
+    {
+        return $this->expirationRule->isExpiredAsOf($asOf);
+    }
 }

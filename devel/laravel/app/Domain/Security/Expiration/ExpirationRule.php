@@ -4,42 +4,74 @@ namespace App\Domain\Security\Expiration;
 
 use App\Domain\{
     Kernel\Values\ExpirationDate,
-    Security\Expiration\ExpiresOn,
-    Security\Expiration\NeverExpires,
+    Kernel\Values\UnitType,
 };
 
+use App\Foundation\{
+    Date,
+    Maybe,
+    Result,
+};
 
-use App\Foundation\Date;
-
-abstract class ExpirationRule
+final class ExpirationRule
 {
-    abstract public function isExpiredAsOf(Date $asOf): bool;
-    abstract public function hasExpirationDate(): bool;
-    abstract public function getExpirationDate(): ?ExpirationDate;
+    /** @param Maybe<ExpirationDate> $expirationDate */
+    private function __construct(
+        private readonly Maybe $expirationDate
+    ) {}
 
-    final public static function fromNullableDate(?ExpirationDate $date): self
+    /**
+     * @param Maybe<ExpirationDate> $expirationDate
+     * @return Result<ExpirationRule>
+     */
+    public static function tryFor(UnitType $unitType, Maybe $expirationDate): Result
     {
-        return is_null($date)
-            ? self::neverExpires()
-            : self::expiresOn($date);
+        return $unitType->delegate(
+            onContracts: fn () => $expirationDate->match(
+                onSome: fn (ExpirationDate $date) => Result::success(self::expiresOn($date)),
+                onNone: fn () => Result::failure('Contracts require an expiration date.'),
+            ),
+            onShares: fn () => Result::success(self::neverExpires()),
+        );
     }
 
-    final public static function neverExpires(): self
+    public static function expiresOn(ExpirationDate $date): self
     {
-        return NeverExpires::create();
+        return new self(Maybe::some($date));
     }
 
-    final public static function expiresOn(ExpirationDate $date): self
+    public static function neverExpires(): self
     {
-        return ExpiresOn::create($date);
+        return new self(Maybe::none());
+    }
+
+    public function isExpiredAsOf(Date $asOf): bool
+    {
+        return $this->match(
+            onExpiresOn: fn (ExpirationDate $date) => $date->isExpiredAsOf($asOf),
+            onNeverExpires: fn () => false,
+        );
+    }
+
+    /**
+     * @template T
+     * @param callable(ExpirationDate): T $onExpiresOn
+     * @param callable(): T $onNeverExpires
+     * @return T
+     */
+    public function match(callable $onExpiresOn, callable $onNeverExpires): mixed
+    {
+        return $this->expirationDate->match(
+            onSome: $onExpiresOn,
+            onNone: $onNeverExpires,
+        );
     }
 
     public function __toString(): string
     {
-        $expirationDate = $this->getExpirationDate();
-
-        return is_null($expirationDate)
-            ? ''
-            : (string) $expirationDate;
+        return $this->match(
+            onExpiresOn: fn (ExpirationDate $date) => (string) $date,
+            onNeverExpires: fn () => '',
+        );
     }
 }

@@ -74,7 +74,6 @@ final readonly class Confirmation
 
     public function getSecurityInfo() : SecurityInfo { return $this->securityInfo; }
     public function getCommission(): Commission { return $this->commission; }
-    public function getExpirationDate(): ExpirationDate { return $this->securityInfo->getExpirationDate(); }
     public function getSecurityNumber(): SecurityNumber { return $this->securityInfo->securityNumber; }
     public function getSymbol(): Symbol { return $this->securityInfo->symbol; }
     public function getDescription(): Description { return $this->securityInfo->canonicalDescription; }

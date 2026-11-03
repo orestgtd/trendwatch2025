@@ -11,14 +11,15 @@ use App\Domain\{
     Confirmation\ValueObjects\ProceedsAmount,
     Kernel\Identifiers\SecurityNumber,
     Kernel\SecurityInfo\SecurityInfo,
+    Kernel\Values\ExpirationDate,
     Position\Model\Position,
     Position\Record\PositionRecord,
     Position\ValueObjects\PositionQuantity,
-    Security\Expiration\ExpirationRule,
 };
 
-use App\Infrastructure\Laravel\Eloquent\Position\{
-    Model\Position as EloquentPosition,
+use App\Infrastructure\Laravel\Eloquent\{
+    Position\Model\Position as EloquentPosition,
+    Support\StoredExpirationRule,
 };
 
 use App\Foundation\Date;
@@ -36,7 +37,11 @@ class EloquentPositionRepository implements PositionRepositoryContract
                     $eloquent->symbol,
                     $eloquent->description,
                     $eloquent->unit_type,
-                    ExpirationRule::fromNullableDate($eloquent->expiration_date)
+                    StoredExpirationRule::from(
+                        $eloquent->unit_type,
+                        $eloquent->expiration_date,
+                        "Position {$eloquent->security_number}"
+                    )
                 ),
                 $eloquent->position_type,
                 $eloquent->position_quantity,
@@ -55,7 +60,11 @@ class EloquentPositionRepository implements PositionRepositoryContract
                     $eloquent->symbol,
                     $eloquent->description,
                     $eloquent->unit_type,
-                    ExpirationRule::fromNullableDate($eloquent->expiration_date)
+                    StoredExpirationRule::from(
+                        $eloquent->unit_type,
+                        $eloquent->expiration_date,
+                        "Position {$eloquent->security_number}"
+                    )
                 ),
                 $eloquent->position_type,
                 $eloquent->position_quantity,
@@ -78,7 +87,11 @@ class EloquentPositionRepository implements PositionRepositoryContract
                     $eloquent->symbol,
                     $eloquent->description,
                     $eloquent->unit_type,
-                    ExpirationRule::fromNullableDate($eloquent->expiration_date)
+                    StoredExpirationRule::from(
+                        $eloquent->unit_type,
+                        $eloquent->expiration_date,
+                        "Position {$eloquent->security_number}"
+                    )
                 ),
                 $eloquent->position_type,
                 $eloquent->position_quantity,
@@ -134,7 +147,10 @@ class EloquentPositionRepository implements PositionRepositoryContract
         $eloquent->unit_type = $position->getUnitType();
         $eloquent->total_cost = $position->getTotalCost();
         $eloquent->total_proceeds = $position->getTotalProceeds();
-        $eloquent->expiration_date = $position->getExpirationDate();
+        $eloquent->expiration_date = $position->matchExpiration(
+            onExpiresOn: fn (ExpirationDate $date) => $date,
+            onNeverExpires: fn () => null,
+        );
 
         return $eloquent;
     }

@@ -8,14 +8,16 @@ use App\Application\{
 
 use App\Domain\{
     Kernel\Identifiers\SecurityNumber,
+    Kernel\Values\ExpirationDate,
     Security\Model\Security,
     Security\Record\SecurityRecord,
     Security\ValueObjects\Description,
     Security\ValueObjects\Variations\VariationsInterface,
 };
 
-use App\Infrastructure\Laravel\Eloquent\Security\{
-    Model\Security as EloquentSecurity,
+use App\Infrastructure\Laravel\Eloquent\{
+    Security\Model\Security as EloquentSecurity,
+    Support\StoredExpirationRule,
 };
 
 class EloquentSecurityRepository implements SecurityRepositoryContract
@@ -31,7 +33,11 @@ class EloquentSecurityRepository implements SecurityRepositoryContract
                 $eloquent->canonical_description,
                 $eloquent->variations,
                 $eloquent->unit_type,
-                $eloquent->expiration_date,
+                StoredExpirationRule::from(
+                    $eloquent->unit_type,
+                    $eloquent->expiration_date,
+                    "Security {$eloquent->security_number}",
+                ),
             )
             : $eloquent;
     }
@@ -64,7 +70,10 @@ class EloquentSecurityRepository implements SecurityRepositoryContract
         $eloquent->canonical_description = $security->getCanonicalDescription();
         $eloquent->variations = $security->getVariations();
         $eloquent->unit_type = $security->getUnitType();
-        $eloquent->expiration_date = $security->getExpirationRule()->getExpirationDate();
+        $eloquent->expiration_date = $security->matchExpiration(
+            onExpiresOn: fn (ExpirationDate $date) => $date,
+            onNeverExpires: fn () => null,
+        );
 
         return $eloquent;
     }

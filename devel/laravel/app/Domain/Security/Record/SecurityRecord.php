@@ -10,6 +10,7 @@ use App\Domain\Kernel\{
 };
 
 use App\Domain\Security\{
+    Expiration\ExpirationRule,
     ValueObjects\Description,
     ValueObjects\Variations\VariationsInterface,
 };
@@ -22,6 +23,6 @@ final class SecurityRecord
         public readonly Description $canonicalDescription,
         public readonly VariationsInterface $variations,
         public readonly UnitType $unitType,
-        public readonly ?ExpirationDate $expirationDate,
+        public readonly ExpirationRule $expirationRule,
     ) {}
 }

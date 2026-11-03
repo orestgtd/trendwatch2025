@@ -8,8 +8,9 @@ use App\Application\Procedures\ProcessTradeConfirmation\{
     Lookups\TradeLookup,
 };
 
-use App\Domain\Confirmation\{
-    Outcome\ConfirmationOutcome,
+use App\Domain\{
+    Confirmation\Outcome\ConfirmationOutcome,
+    Kernel\SecurityInfo\SecurityInfo,
 };
 
 use App\Foundation\Result;
@@ -22,13 +23,17 @@ class TradeService
     ) {}
 
     /** @return Result<ConfirmationOutcome> */
-    public function processConfirmationRequest(ParsedTradeRequestDto $requestDto): Result
-    {
+    public function processConfirmationRequest(
+        ParsedTradeRequestDto $requestDto,
+        SecurityInfo $securityInfo,
+    ): Result {
         $tradeNumber = $requestDto->tradeNumber;
 
         return $this->lookup->matchByTradeNumber(
             $requestDto->tradeNumber,
-            onNotFound: fn () => $this->createTrade->createNewTradeFromDto($requestDto),
+            onNotFound: fn () => $this->createTrade->createNewTradeFromDto(
+                $requestDto, $securityInfo
+            ),
             onExists: fn () => Result::failure("Found duplicated trade number {$tradeNumber}.")
         );
     }

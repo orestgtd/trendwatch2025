@@ -9,6 +9,7 @@ use App\Domain\Kernel\{
 };
 
 use App\Domain\Security\{
+    Expiration\ExpirationRule,
     ValueObjects\Description,
     ValueObjects\Variations\NoVariations,
     Record\SecurityRecord,
@@ -24,7 +25,7 @@ final class SecurityRecordBuilder
             Description::fromString('SECURITY UNDER PRESSURE'),
             NoVariations::create(),
             UnitType::shares(),
-            null
+            ExpirationRule::neverExpires(),
         );
     }
 }

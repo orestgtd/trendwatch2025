@@ -2,8 +2,9 @@
 
 namespace App\Presentation\Presenters;
 
-use App\Domain\Position\{
-    Model\Position,
+use App\Domain\{
+    Kernel\Values\ExpirationDate,
+    Position\Model\Position,
 };
 
 use App\Presentation\ViewModels\{
@@ -18,6 +19,11 @@ final class PositionPresenter
 {
     public function present(Position $position): PositionRowViewModel
     {
+        $expiration = $position->matchExpiration(
+            onExpiresOn: fn (ExpirationDate $date) => (string) $date,
+            onNeverExpires: fn () => '',
+        );
+
         return new PositionRowViewModel(
             securityNumber: $position->getSecurityNumber(),
             symbol: $position->getSymbol(),
@@ -33,7 +39,7 @@ final class PositionPresenter
                 (string) $position->getTotalProceeds()->getAmount(),
             ),
             expiration: new ExpirationView(
-                value: (string) $position->getExpirationDate(),
+                value: $expiration,
                 isExpired: $position->isExpiredAsOf(Date::today()),
             ),
         );

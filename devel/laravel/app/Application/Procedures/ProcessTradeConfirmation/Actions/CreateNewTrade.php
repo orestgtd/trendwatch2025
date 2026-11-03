@@ -11,18 +11,21 @@ use App\Domain\Confirmation\{
     Outcome\ConfirmationOutcome,
     Outcome\NewConfirmationCreated,
 };
-
+use App\Domain\Kernel\SecurityInfo\SecurityInfo;
 use App\Foundation\Result;
 
 final class CreateNewTrade
 {
     /** @return Result<ConfirmationOutcome> */
-    public function createNewTradeFromDto(ParsedTradeRequestDto $dto): Result
+    public function createNewTradeFromDto(
+        ParsedTradeRequestDto $dto,
+        SecurityInfo $securityInfo,
+    ): Result
     {
         return Result::success(
             new NewConfirmationCreated(
                 BuildNewConfirmation::from(
-                    $dto->securityInfo,
+                    $securityInfo,
                     $dto->tradeNumber,
                     $dto->transactionDate,
                     $dto->tradeAction,

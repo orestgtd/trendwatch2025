@@ -12,6 +12,8 @@ use App\Application\{
 
 use App\Domain\{
     Confirmation\Outcome\NewConfirmationCreated,
+    Kernel\SecurityInfo\SecurityInfo,
+    Security\Expiration\ExpirationRule,
 };
 
 it('creates a new trade', function() {
@@ -21,10 +23,20 @@ it('creates a new trade', function() {
 
     // When we process a new trade
 
+    $trade = TradeRequestBuilder::YYZ()->build();
+
+    $securityInfo = SecurityInfo::from(
+        $trade->securityNumber,
+        $trade->symbol,
+        $trade->description,
+        $trade->unitType,
+        ExpirationRule::neverExpires(),
+    );
+
     /** @var TradeService $service */
     $service = app(TradeService::class);
     $result = $service->processConfirmationRequest(
-        TradeRequestBuilder::YYZ()->build()
+        $trade, $securityInfo
     );
     expect($result)->toBeSuccessfulResult();
 

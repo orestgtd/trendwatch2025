@@ -7,7 +7,6 @@ use App\Domain\Kernel\{
 };
 
 use App\Domain\Security\{
-    Expiration\ExpirationRule,
     Model\EquitySecurity,
     Model\OptionSecurity,
     Model\Security,
@@ -27,13 +26,7 @@ final class BuildSecurityFromRecord
     private static function buildEquitySecurityFromRecord(SecurityRecord $record): EquitySecurity
     {
         return EquitySecurity::create(
-            SecurityInfo::from(
-                $record->securityNumber,
-                $record->symbol,
-                $record->canonicalDescription,
-                $record->unitType,
-                ExpirationRule::fromNullableDate($record->expirationDate),
-            ),
+            self::securityInfoFrom($record),
             $record->variations
         );
     }
@@ -41,14 +34,19 @@ final class BuildSecurityFromRecord
     private static function buildOptionSecurityFromRecord(SecurityRecord $record): OptionSecurity
     {
         return OptionSecurity::create(
-            SecurityInfo::from(
-                $record->securityNumber,
-                $record->symbol,
-                $record->canonicalDescription,
-                $record->unitType,
-                ExpirationRule::fromNullableDate($record->expirationDate),
-            ),
+            self::securityInfoFrom($record),
             $record->variations
+        );
+    }
+
+    private static function securityInfoFrom(SecurityRecord $record): SecurityInfo
+    {
+        return SecurityInfo::from(
+            $record->securityNumber,
+            $record->symbol,
+            $record->canonicalDescription,
+            $record->unitType,
+            $record->expirationRule,
         );
     }
 }

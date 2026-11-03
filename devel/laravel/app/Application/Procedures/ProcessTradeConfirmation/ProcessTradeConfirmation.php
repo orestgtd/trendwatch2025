@@ -4,11 +4,15 @@ namespace App\Application\Procedures\ProcessTradeConfirmation;
 
 use App\Application\{
     EventManager,
-    Procedures\ProcessTradeConfirmation\Events\PositionChanged,
-    Procedures\ProcessTradeConfirmation\Events\SecurityChanged,
-    Procedures\ProcessTradeConfirmation\Events\TradeConfirmationCreated,
-    Procedures\ProcessTradeConfirmation\Outcomes\TradeProcessingOutcomes,
-    Procedures\ProcessTradeConfirmation\Dto\ParsedTradeData,
+};
+
+use App\Application\Procedures\ProcessTradeConfirmation\{
+    Dto\AssembledTradeData,
+    Events\PositionChanged,
+    Events\SecurityChanged,
+    Events\TradeConfirmationCreated,
+    Outcomes\TradeProcessingOutcomes,
+    Dto\ParsedTradeData,
 };
 
 use App\Foundation\Result;
@@ -23,7 +27,8 @@ final class ProcessTradeConfirmation
     /** @return Result<TradeProcessingOutcomes> */
     public function handle(ParsedTradeData $parsed): Result
     {
-        return $this->workflow->process($parsed)
+        return AssembledTradeData::tryFrom($parsed)
+            ->bind(fn (AssembledTradeData $data) => $this->workflow->process($data))
             ->onSuccess(fn (TradeProcessingOutcomes $outcomes) => $this->recordEvents($outcomes));
     }
  

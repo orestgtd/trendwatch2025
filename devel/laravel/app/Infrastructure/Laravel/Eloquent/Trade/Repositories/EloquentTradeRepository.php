@@ -11,11 +11,12 @@ use App\Domain\{
     Confirmation\Record\ConfirmationRecord,
     Kernel\Identifiers\TradeNumber,
     Kernel\SecurityInfo\SecurityInfo,
-    Security\Expiration\ExpirationRule,
+    Kernel\Values\ExpirationDate,
 };
 
-use App\Infrastructure\Laravel\Eloquent\Trade\{
-    Model\Trade as EloquentTrade,
+use App\Infrastructure\Laravel\Eloquent\{
+    Support\StoredExpirationRule,
+    Trade\Model\Trade as EloquentTrade,
 };
 
 class EloquentTradeRepository implements TradeRepositoryContract
@@ -31,7 +32,11 @@ class EloquentTradeRepository implements TradeRepositoryContract
                     $eloquent->symbol,
                     $eloquent->description,
                     $eloquent->unit_type,
-                    ExpirationRule::fromNullableDate($eloquent->expiration_date)
+                    StoredExpirationRule::from(
+                        $eloquent->unit_type,
+                        $eloquent->expiration_date,
+                        "Trade {$eloquent->trade_number}"
+                    )
                 ),
                 $eloquent->trade_number,
                 $eloquent->transaction_date,
@@ -68,7 +73,10 @@ class EloquentTradeRepository implements TradeRepositoryContract
         $eloquent->unit_price = $confirmation->getUnitPrice();
         $eloquent->commission = $confirmation->getCommission();
         $eloquent->us_tax = $confirmation->getUsTax();
-        $eloquent->expiration_date = $confirmation->getExpirationDate();
+        $eloquent->expiration_date = $confirmation->getSecurityInfo()->matchExpiration(
+            onExpiresOn: fn (ExpirationDate $date) => $date,
+            onNeverExpires: fn () => null,
+        );
         
         return $eloquent;
     }
