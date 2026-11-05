@@ -8,7 +8,6 @@ use App\Domain\Position\{
 };
  
 use App\Domain\RealizedGain\{
-    Model\MaybeRealizedGainBasis,
     Model\RealizedGainBasis,
     Outcome\NewRealizedGainCreated,
     Outcome\RealizedGainOutcome,
@@ -23,8 +22,6 @@ final class DecreasedHolding extends AbstractPositionOutcome
         parent::__construct(
             $position,
         );
-
-        $this->maybeRealizedGainBasis = MaybeRealizedGainBasis::create($realizedGainBasis);
     }
 
     public function getRealizedGainOutcome(): RealizedGainOutcome
