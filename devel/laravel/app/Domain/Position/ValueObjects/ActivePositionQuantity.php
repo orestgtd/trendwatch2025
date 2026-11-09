@@ -1,0 +1,18 @@
+<?php
+
+namespace App\Domain\Position\ValueObjects;
+
+use App\Domain\{
+    Support\ValueObjects\Abstract\AbstractIntValueObject,
+};
+
+use App\Foundation\Result;
+
+final class ActivePositionQuantity extends AbstractIntValueObject
+{
+    /** @return Result<self> */
+    public static function tryFrom(int $value): Result
+    {
+        return self::tryFromPositive($value, 'ActivePositionQuantity');
+    }
+}

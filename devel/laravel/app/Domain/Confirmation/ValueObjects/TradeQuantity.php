@@ -13,8 +13,6 @@ final class TradeQuantity extends AbstractIntValueObject
     /** @return Result<self> */
     public static function tryFrom(int $value): Result
     {
-        return $value > 0
-            ? Result::success(new static($value))
-            : Result::failure("TradeQuantity must be greater than zero.");
+        return self::tryFromPositive($value, 'TradeQuantity');
     }
 }

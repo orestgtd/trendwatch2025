@@ -19,6 +19,14 @@ abstract class AbstractIntValueObject extends AbstractValueObject
         return new static($value);
     }
 
+    /** @return Result<static> */
+    protected static function tryFromPositive(int $value, string $kind): Result
+    {
+        return $value > 0
+            ? Result::success(new static($value))
+            : Result::failure("{$kind} must be greater than zero.");
+    }
+
     public function toInt(): int
     {
         return $this->value;
