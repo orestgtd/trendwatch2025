@@ -22,7 +22,7 @@ final class ApplyExpirationToPosition
         $this->position_repository->updateQuantity(
             securityNumber: $event
                 ->outcome
-                ->getPosition()
+                ->getExpiredPosition()
                 ->getSecurityNumber(),
             quantity: PositionQuantity::zero()
         );

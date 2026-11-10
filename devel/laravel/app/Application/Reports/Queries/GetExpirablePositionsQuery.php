@@ -7,9 +7,8 @@ use App\Application\{
 };
 
 use App\Domain\Position\{
-    Builders\BuildPositionFromRecord,
-    Model\Position,
-    Record\PositionRecord,
+    Model\ExpirablePosition,
+    Record\ExpirablePositionRecord,
 };
 
 use App\Foundation\Date;
@@ -20,14 +19,12 @@ class GetExpirablePositionsQuery
         private readonly PositionRepositoryContract $repository
     ) {}
 
-    /** @return Position[] */
+    /** @return ExpirablePosition[] */
     public function asOf(Date $asOf): array
     {
-        $persistedPositions = $this->repository->expiredAsOf($asOf);
-
         return array_map(
-            fn(PositionRecord $persisted) => BuildPositionFromRecord::from($persisted),
-            $persistedPositions
+            fn (ExpirablePositionRecord $record) => ExpirablePosition::fromRecord($record),
+            $this->repository->expirableAsOf($asOf),
         );
     }
 }

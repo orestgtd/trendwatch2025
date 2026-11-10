@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Infrastructure\Laravel\Eloquent\Security\Casts;
+
+use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
+
+use App\Application\{
+    Contracts\Exceptions\CorruptRecord,
+};
+
+use App\Domain\{
+    Kernel\Values\ExpirationDate,
+};
+
+/** @implements CastsAttributes<ExpirationDate, string> */
+final class ExpirationDateCast implements CastsAttributes
+{
+    public function get($model, string $key, $value, array $attributes): ExpirationDate
+    {
+        return ExpirationDate::tryFrom((string) $value)->match(
+            onSuccess: fn (ExpirationDate $date) => $date,
+            onFailure: fn (?string $error) => throw new CorruptRecord(
+                "Stored {$key} for security {$attributes['security_number']}: {$error}"
+            ),
+        );
+    }
+
+    public function set($model, string $key, $value, array $attributes): string
+    {
+        return (string) $value;
+    }
+}

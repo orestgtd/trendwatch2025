@@ -9,6 +9,7 @@ use App\Domain\{
     Confirmation\ValueObjects\ProceedsAmount,
     Kernel\Identifiers\SecurityNumber,
     Position\Model\Position,
+    Position\Record\ExpirablePositionRecord,
     Position\Record\PositionRecord,
     Position\ValueObjects\PositionQuantity,
 };
@@ -30,8 +31,8 @@ interface PositionRepositoryContract
     /** @return mixed[] */
     public function active(): array;
 
-    /** @return mixed[] */
-    public function expiredAsOf(Date $asOf): array;
+    /** @return ExpirablePositionRecord[] */
+    public function expirableAsOf(Date $asOf): array;
 
     public function findBySecurityNumber(SecurityNumber $securityNumber): ?PositionRecord;
 }

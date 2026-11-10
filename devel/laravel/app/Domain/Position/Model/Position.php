@@ -8,19 +8,12 @@ use App\Domain\Confirmation\{
     ValueObjects\ProceedsAmount,
 };
 
-use App\Domain\Expiration\{
-    Outcome\ExpirationOutcome,
-    Outcome\PositionExpired,
-    Outcome\PositionNotExpired,
-};
-
 use App\Domain\Kernel\{
     Identifiers\SecurityNumber,
     Identifiers\Symbol,
     SecurityInfo\SecurityInfo,
     Values\ExpirationDate,
     Values\PositionType,
-    Values\RealizationDate,
     Values\UnitType,
 };
 
@@ -30,11 +23,6 @@ use App\Domain\Position\{
     Outcome\NewPositionCreated,
     ValueObjects\BaseQuantity,
     ValueObjects\PositionQuantity,
-};
-
-use App\Domain\RealizedGain\{
-    Model\RealizedGainBasis,
-    ValueObjects\RealizationSource,
 };
 
 use App\Domain\Security\{
@@ -122,40 +110,6 @@ abstract class Position
             onSellToOpen: fn (Confirmation $c) => $this->sellToIncrease($c),
             onSellToClose: fn (Confirmation $c) => $this->sellToDecrease($c),
         );
-    }
-
-    public function expire(Date $asOf): ExpirationOutcome
-    {
-        return $this->matchExpiration(
-            onExpiresOn: fn (ExpirationDate $date) => $date->isExpiredAsOf($asOf)
-                ? $this->expireOn($date)
-                : PositionNotExpired::create($this),
-            onNeverExpires: fn () => PositionNotExpired::create($this),
-        );
-    }
-
-    private function expireOn(ExpirationDate $date): PositionExpired
-    {
-        $realizedGainBasis = RealizedGainBasis::create(
-            $this->getSecurityNumber(),
-            RealizationDate::fromExpirationDate($date),
-            $this->getPositionType(),
-            RealizationSource::expiration($date),
-            $this->getBaseQuantity(),
-            $this->getPositionQuantity()->toTradeQuantity(),
-            $this->getUnitType(),
-            $this->getTotalCost(),
-            $this->getTotalProceeds()
-        );
-
-        $this->expireBasis();
-
-        return PositionExpired::create($this, $realizedGainBasis);
-    }
-
-    private function expireBasis(): void
-    {
-        $this->basis()->expire();
     }
 
     /**

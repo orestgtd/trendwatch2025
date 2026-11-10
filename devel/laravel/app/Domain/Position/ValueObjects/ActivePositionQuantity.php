@@ -15,4 +15,9 @@ final class ActivePositionQuantity extends AbstractIntValueObject
     {
         return self::tryFromPositive($value, 'ActivePositionQuantity');
     }
+
+    public function toPositionQuantity(): PositionQuantity
+    {
+        return PositionQuantity::fromInt($this->value);
+    }
 }

@@ -13,11 +13,13 @@ use App\Domain\{
     Kernel\SecurityInfo\SecurityInfo,
     Kernel\Values\ExpirationDate,
     Position\Model\Position,
+    Position\Record\ExpirablePositionRecord,
     Position\Record\PositionRecord,
     Position\ValueObjects\PositionQuantity,
 };
-
+use App\Domain\Security\Expiration\ExpirationRule;
 use App\Infrastructure\Laravel\Eloquent\{
+    Position\Model\ExpirablePosition as EloquentExpirablePosition,
     Position\Model\Position as EloquentPosition,
     Support\StoredExpirationRule,
 };
@@ -77,31 +79,26 @@ class EloquentPositionRepository implements PositionRepositoryContract
             ->toArray();
     }
 
-    public function expiredAsOf(Date $asOf): array
+    /** @return ExpirablePositionRecord[] */
+    public function expirableAsOf(Date $asOf): array
     {
-        return EloquentPosition::where('position_quantity', '>', 0)
-            ->whereNotNull('expiration_date')
-            ->where('expiration_date', '!=', '')
-            ->where('expiration_date', '<', (string) $asOf)
+        return EloquentExpirablePosition::expirableAsOf($asOf)
             ->get()
-            ->map(fn(EloquentPosition $eloquent) => new PositionRecord(
+            ->map(fn(EloquentExpirablePosition $eloquent) => new ExpirablePositionRecord(
                 SecurityInfo::from(
                     $eloquent->security_number,
                     $eloquent->symbol,
                     $eloquent->description,
                     $eloquent->unit_type,
-                    StoredExpirationRule::from(
-                        $eloquent->unit_type,
-                        $eloquent->expiration_date,
-                        "Position {$eloquent->security_number}"
-                    )
+                    ExpirationRule::expiresOn($eloquent->expiration_date)
                 ),
+                $eloquent->expiration_date,
                 $eloquent->position_type,
                 $eloquent->position_quantity,
                 $eloquent->total_cost,
                 $eloquent->total_proceeds,
             ))
-            ->toArray();
+            ->all();
     }
 
     public function insert(Position $position): void

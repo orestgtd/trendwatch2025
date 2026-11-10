@@ -3,27 +3,34 @@
 namespace App\Domain\Expiration\Outcome;
 
 use App\Domain\{
-    Position\Model\Position,
+    Kernel\Identifiers\SecurityNumber,
+    Position\Model\ExpiredPosition,
     RealizedGain\Model\RealizedGainBasis,
     RealizedGain\Outcome\NewRealizedGainCreated,
 };
 
-final class PositionExpired extends AbstractExpirationOutcome
+final class PositionExpired
 {
     private function __construct(
-        Position $position,
+        private readonly ExpiredPosition $expiredPosition,
         private readonly RealizedGainBasis $realizedGainBasis,
-    ) {
-        parent::__construct(
-            $position,
-        );
-    }
+    ) {}
 
     public static function create(
-        Position $position,
+        ExpiredPosition $expiredPosition,
         RealizedGainBasis $realizedGainBasis,
     ): self {
-        return new self($position, $realizedGainBasis);
+        return new self($expiredPosition, $realizedGainBasis);
+    }
+
+    public function getExpiredPosition(): ExpiredPosition
+    {
+        return $this->expiredPosition;
+    }
+
+    public function getSecurityNumber(): SecurityNumber
+    {
+        return $this->expiredPosition->getSecurityNumber();
     }
 
     public function getRealizedGainOutcome(): NewRealizedGainCreated

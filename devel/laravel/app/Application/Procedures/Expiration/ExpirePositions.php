@@ -9,13 +9,10 @@ use App\Application\{
 };
 
 use App\Domain\{
-    Expiration\Outcome\ExpirationOutcome,
     Expiration\Outcome\PositionExpired,
-    Position\Model\Position,
 };
 
 use App\Foundation\{
-    Collection,
     Date,
 };
 
@@ -28,20 +25,14 @@ class ExpirePositions
 
     public function handle(Date $asOf): ExpirePositionsResult
     {
-        $expiredCount = 0;
+        $positions = $this->query->asOf($asOf);
 
-        $tapExpire = function (PositionExpired $outcome) use (&$expiredCount) {
-            $this->tapExpiration($outcome);
-            $expiredCount++;
-        };
-
-        Collection::from($this->query->asOf($asOf))
-            ->map(fn (Position $position) => $position->expire($asOf))
-            ->filter(fn (ExpirationOutcome $outcome) => $outcome instanceof PositionExpired)
-            ->each(fn(PositionExpired $outcome) => $tapExpire($outcome));
+        foreach ($positions as $position) {
+            $this->tapExpiration($position->expire());
+        }
 
         return new ExpirePositionsResult(
-            expiredCount: $expiredCount
+            expiredCount: count($positions)
         );
     }
 

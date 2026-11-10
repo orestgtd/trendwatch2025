@@ -20,7 +20,7 @@ final class PositionExpired implements DomainEvent
 
     public function aggregateId(): string
     {
-        return (string) $this->outcome->getPosition()->getSecurityNumber();
+        return (string) $this->outcome->getSecurityNumber();
     }
 
     public function eventType(): string
