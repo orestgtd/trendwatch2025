@@ -41,10 +41,13 @@ use App\Infrastructure\Laravel\Eloquent\Trade\Casts\{
 };
 
 use App\Infrastructure\Laravel\Eloquent\Security\{
-    Casts\ExpirationDateCast,
+    Casts\DescriptionCast,
+    Casts\MaybeExpirationDateCast,
     Casts\SymbolCast,
 };
-use App\Infrastructure\Laravel\Eloquent\Security\Casts\DescriptionCast;
+
+use App\Foundation\Maybe;
+
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -62,7 +65,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property UnitPrice      $unit_price
  * @property Commission     $commission
  * @property UsTax          $us_tax
- * @property ExpirationDate $expiration_date
+ * @property Maybe<ExpirationDate> $expiration_date
  */
 
 class Trade extends Model
@@ -98,6 +101,6 @@ class Trade extends Model
         'unit_price' => UnitPriceCast::class,
         'commission' => CommissionCast::class,
         'us_tax' => UsTaxCast::class,
-        'expiration_date' => ExpirationDateCast::class,
+        'expiration_date' => MaybeExpirationDateCast::class,
     ];
 }

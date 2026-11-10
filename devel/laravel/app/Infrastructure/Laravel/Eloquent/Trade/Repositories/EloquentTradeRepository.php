@@ -19,6 +19,8 @@ use App\Infrastructure\Laravel\Eloquent\{
     Trade\Model\Trade as EloquentTrade,
 };
 
+use App\Foundation\Maybe;
+
 class EloquentTradeRepository implements TradeRepositoryContract
 {
     public function findByTradeNumber(TradeNumber $tradeNumber): ?ConfirmationRecord
@@ -74,8 +76,8 @@ class EloquentTradeRepository implements TradeRepositoryContract
         $eloquent->commission = $confirmation->getCommission();
         $eloquent->us_tax = $confirmation->getUsTax();
         $eloquent->expiration_date = $confirmation->getSecurityInfo()->matchExpiration(
-            onExpiresOn: fn (ExpirationDate $date) => $date,
-            onNeverExpires: fn () => null,
+            onExpiresOn: fn (ExpirationDate $date) => Maybe::some($date),
+            onNeverExpires: fn () => Maybe::none(),
         );
         
         return $eloquent;

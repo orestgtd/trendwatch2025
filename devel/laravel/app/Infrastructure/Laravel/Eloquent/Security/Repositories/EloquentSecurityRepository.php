@@ -20,6 +20,8 @@ use App\Infrastructure\Laravel\Eloquent\{
     Support\StoredExpirationRule,
 };
 
+use App\Foundation\Maybe;
+
 class EloquentSecurityRepository implements SecurityRepositoryContract
 {
     public function findBySecurityNumber(SecurityNumber $securityNumber): ?SecurityRecord
@@ -71,8 +73,8 @@ class EloquentSecurityRepository implements SecurityRepositoryContract
         $eloquent->variations = $security->getVariations();
         $eloquent->unit_type = $security->getUnitType();
         $eloquent->expiration_date = $security->matchExpiration(
-            onExpiresOn: fn (ExpirationDate $date) => $date,
-            onNeverExpires: fn () => null,
+            onExpiresOn: fn (ExpirationDate $date) => Maybe::some($date),
+            onNeverExpires: fn () => Maybe::none(),
         );
 
         return $eloquent;

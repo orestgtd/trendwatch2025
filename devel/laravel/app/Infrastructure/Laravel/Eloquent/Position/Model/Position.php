@@ -30,25 +30,27 @@ use App\Infrastructure\Laravel\Eloquent\{
     Position\Casts\PositionTypeCast,
     Position\Casts\ProceedsAmountCast,
     Security\Casts\DescriptionCast,
-    Security\Casts\ExpirationDateCast,
+    Security\Casts\MaybeExpirationDateCast,
     Security\Casts\SecurityNumberCast,
     Security\Casts\SymbolCast,
 };
+
+use App\Foundation\Maybe;
 
 use Illuminate\Database\Eloquent\Model;
 
 /**
  * App\Infrastructure\Laravel\Eloquent\Position\Model\Position
  *
- * @property SecurityNumber   $security_number
- * @property Symbol           $symbol
- * @property Description      $description
- * @property PositionType     $position_type
- * @property PositionQuantity $position_quantity
- * @property UnitType         $unit_type
- * @property CostAmount       $total_cost
- * @property ProceedsAmount   $total_proceeds
- * @property ExpirationDate   $expiration_date
+ * @property SecurityNumber         $security_number
+ * @property Symbol                 $symbol
+ * @property Description            $description
+ * @property PositionType           $position_type
+ * @property PositionQuantity       $position_quantity
+ * @property UnitType               $unit_type
+ * @property CostAmount             $total_cost
+ * @property ProceedsAmount         $total_proceeds
+ * @property Maybe<ExpirationDate>  $expiration_date
  */
 
 class Position extends Model
@@ -76,6 +78,6 @@ class Position extends Model
         'unit_type' => UnitTypeCast::class,
         'total_cost' => CostAmountCast::class,
         'total_proceeds' => ProceedsAmountCast::class,
-        'expiration_date' => ExpirationDateCast::class,
+        'expiration_date' => MaybeExpirationDateCast::class,
     ];
 }

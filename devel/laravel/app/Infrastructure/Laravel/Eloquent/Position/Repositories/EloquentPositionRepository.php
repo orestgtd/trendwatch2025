@@ -22,7 +22,10 @@ use App\Infrastructure\Laravel\Eloquent\{
     Support\StoredExpirationRule,
 };
 
-use App\Foundation\Date;
+use App\Foundation\{
+    Date,
+    Maybe,
+};
 
 class EloquentPositionRepository implements PositionRepositoryContract
 {
@@ -148,8 +151,8 @@ class EloquentPositionRepository implements PositionRepositoryContract
         $eloquent->total_cost = $position->getTotalCost();
         $eloquent->total_proceeds = $position->getTotalProceeds();
         $eloquent->expiration_date = $position->matchExpiration(
-            onExpiresOn: fn (ExpirationDate $date) => $date,
-            onNeverExpires: fn () => null,
+            onExpiresOn: fn (ExpirationDate $date) => Maybe::some($date),
+            onNeverExpires: fn () => Maybe::none(),
         );
 
         return $eloquent;
