@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Application\Procedures\ProcessTradeConfirmation\Lookups;
 
 use App\Application\Contracts\{
@@ -11,12 +13,7 @@ use App\Domain\{
     Confirmation\Builders\BuildConfirmationFromRecord,
     Confirmation\Model\Confirmation,
     Confirmation\Outcome\ConfirmationOutcome,
-    Confirmation\Record\ConfirmationRecord,
  };
- 
-use App\Infrastructure\{
-     Laravel\Eloquent\Trade\Repositories\EloquentTradeRepository as TradeRepository,
-};
 
 use App\Foundation\Result;
 

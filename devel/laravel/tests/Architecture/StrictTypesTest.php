@@ -8,6 +8,7 @@ arch(
         expect("App\\{$layer}")->toUseStrictTypes();
     }
 )->with([
+    'Application',
     'Domain',
     'Foundation',
 ]);

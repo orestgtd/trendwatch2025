@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Application\Procedures\ProcessTradeConfirmation\Projections;
 
 use App\Application\Contracts\{

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Application\Procedures\ProcessTradeConfirmation\Lookups;
 
 use App\Application\Contracts\{

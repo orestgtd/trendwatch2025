@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Application\Procedures\ProcessTradeConfirmation\Dto;
 
 use App\Application\Common\AbstractParsedRequestDto;
@@ -17,15 +19,12 @@ use App\Domain\Kernel\{
     Identifiers\SecurityNumber,
     Identifiers\Symbol,
     Identifiers\TradeNumber,
-    Money\Currency,
-    SecurityInfo\SecurityInfo,
     Values\ExpirationDate,
     Values\TransactionDate,
     Values\UnitType,
 };
 
 use App\Domain\Security\{
-    Expiration\ExpirationRule,
     ValueObjects\Description,
 };
 
@@ -67,9 +66,9 @@ final class ParsedTradeRequestDto extends AbstractParsedRequestDto
             'position_effect'  => PositionEffect::tryFrom($validatedDto->positionEffect),
             'trade_quantity'   => self::parseTradeQuantity($validatedDto->tradeQuantity),
             'trade_unit_type'  => UnitType::tryFrom($validatedDto->tradeUnitType),
-            'unit_price'       => UnitPrice::tryFrom($validatedDto->unitPrice, Currency::default()),
-            'commission'       => Commission::tryFromOrZero($validatedDto->commission, Currency::default()),
-            'us_tax'           => UsTax::tryFromOrZero($validatedDto->usTax, Currency::default()),
+            'unit_price'       => UnitPrice::tryFrom($validatedDto->unitPrice),
+            'commission'       => Commission::tryFromOrZero($validatedDto->commission),
+            'us_tax'           => UsTax::tryFromOrZero($validatedDto->usTax),
             'expiration_date'  => ExpirationDate::tryFromOrNone($validatedDto->expirationDate),
         ]);
 
