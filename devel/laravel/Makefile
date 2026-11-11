@@ -3,7 +3,7 @@
 ### Testing
 
 arch:
-	php artisan test tests/Architecture
+	php artisan test tests/Architecture $(if $(TEST),--filter=$(TEST))
 
 test:
 	php artisan test $(if $(TEST),--filter=$(TEST))
