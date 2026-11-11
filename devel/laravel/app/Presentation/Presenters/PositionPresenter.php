@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Presentation\Presenters;
 
 use App\Domain\{
@@ -25,9 +27,9 @@ final class PositionPresenter
         );
 
         return new PositionRowViewModel(
-            securityNumber: $position->getSecurityNumber(),
-            symbol: $position->getSymbol(),
-            positionType: $position->getPositionType(),
+            securityNumber: (string) $position->getSecurityNumber(),
+            symbol: (string) $position->getSymbol(),
+            positionType: (string) $position->getPositionType(),
             quantity: $position->getPositionQuantity()->toInt(),
 
             cost: new MoneyView(

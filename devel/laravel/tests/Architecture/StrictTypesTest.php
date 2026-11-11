@@ -11,4 +11,5 @@ arch(
     'Application',
     'Domain',
     'Foundation',
+    'Presentation',
 ]);

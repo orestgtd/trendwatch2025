@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Presentation\Console\Commands\Presenters;
 
 use App\Domain\RealizedGain\{
@@ -16,15 +18,15 @@ final class RealizedGainPresenter
     public function present(RealizedGainBasisRecord $record): RealizedGainRowViewModel
     {
         return new RealizedGainRowViewModel(
-            securityNumber: $record->securityNumber,
-            realizationDate: $record->realizationDate,
-            positionType: $record->positionType,
+            securityNumber: (string) $record->securityNumber,
+            realizationDate: (string) $record->realizationDate,
+            positionType: (string) $record->positionType,
             baseQuantity: $record->baseQuantity->toInt(),
             tradeQuantity: $record->tradeQuantity->toInt(),
-            unitType: $record->unitType,
+            unitType: (string) $record->unitType,
             cost: MoneyView::fromMonetary($record->cost),
             proceeds: MoneyView::fromMonetary($record->proceeds),
-            reference: $record->realizationSource,
+            reference: (string) $record->realizationSource,
         );
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Presentation\ViewModels\Values;
 
 use App\Domain\{
@@ -16,8 +18,8 @@ final class MoneyView
     public static function fromMonetary(Monetary $monetary): self
     {
         return new self(
-            $monetary->getCurrency(),
-            $monetary->getAmount(),
+            (string) $monetary->getCurrency(),
+            (string) $monetary->getAmount(),
         );
     }
 }

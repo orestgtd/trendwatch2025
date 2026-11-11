@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Presentation\Parsers;
 
 use App\Application\Procedures\ProcessTradeConfirmation\{
