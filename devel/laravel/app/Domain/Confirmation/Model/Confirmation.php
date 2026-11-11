@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Domain\Confirmation\Model;
 
 use App\Domain\Calculations\{
@@ -25,7 +27,6 @@ use App\Domain\Kernel\{
     Identifiers\Symbol,
     Identifiers\TradeNumber,
     SecurityInfo\SecurityInfo,
-    Values\ExpirationDate,
     Values\TransactionDate,
     Values\UnitType,
 };

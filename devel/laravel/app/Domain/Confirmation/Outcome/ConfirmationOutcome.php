@@ -1,10 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Domain\Confirmation\Outcome;
 
 use App\Domain\{
     Outcome\Outcome,
-    Outcome\Persistence\PersistenceIntent,
     Confirmation\Model\Confirmation,
 };
 

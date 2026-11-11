@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Domain\Support\ValueObjects\Abstract;
 
 abstract class AbstractValueObject
@@ -20,6 +22,6 @@ abstract class AbstractValueObject
 
     public function __toString(): string
     {
-        return $this->value;
+        return (string) $this->value;
     }
 }
