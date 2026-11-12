@@ -55,3 +55,12 @@ it('accepts input without an expiration date', function () {
         ->parse($input)
         ->toBeSuccessfulResult();
 });
+
+it('rejects a trade quantity that is not a positive integer', function (string $quantity) {
+    $input = validTradeInput();
+    $input['trade_quantity'] = $quantity;
+
+    expect(new TradeParser())
+        ->parse($input)
+        ->toBeFailureResult();
+})->with(['abc', '1.5', '', '0', '-5']);

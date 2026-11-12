@@ -99,9 +99,8 @@ final class ParsedTradeRequestDto extends AbstractParsedRequestDto
     /** @return Result<TradeQuantity> */
     private static function parseTradeQuantity(string $value): Result
     {
-        return self::parseInteger($value)->match(
-            onSuccess: fn (int $quantity) => Result::success(TradeQuantity::fromInt($quantity)),
-            onFailure: fn (string $error) => Result::failure($error)
+        return self::parseInteger($value)->bind(
+            fn (int $quantity) => TradeQuantity::tryFrom($quantity)
         );
     }
 
