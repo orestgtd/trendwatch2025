@@ -21,72 +21,47 @@ use App\Domain\Security\{
     ValueObjects\Variations\VariationsInterface,
 };
 
-use App\Foundation\Result;
+use App\Foundation\{
+    Maybe,
+    Result,
+};
 
 final class BuildNewSecurity
 {
-    /** @return Result<Security> */
+    /**
+     * @param Maybe<ExpirationDate> $expirationDate
+     * @return Result<Security>
+     */
     public static function tryFrom(
         SecurityNumber $securityNumber,
         Symbol $symbol,
         Description $description,
         VariationsInterface $variations,
         UnitType $unitType,
-        ExpirationDate $expirationDate
+        Maybe $expirationDate
     ): Result {
-
-        return match (true)
-        {
-            $unitType->equals(UnitType::contracts()) => self::buildOption($securityNumber, $symbol, $description, $variations, $expirationDate),
-            $unitType->equals(UnitType::shares()) => self::buildEquity($securityNumber, $symbol, $description, $variations),
-            default => Result::failure('Unsupported UnitType: ' . $unitType)
-        };
-
-    }
-
-    /** @return Result<Security> */
-    private static function buildEquity(
-        SecurityNumber $securityNumber,
-        Symbol $symbol,
-        Description $description,
-        VariationsInterface $variations,
-    ): Result
-    {
-        return Result::success(
-            EquitySecurity::create(
-                SecurityInfo::from(
-                    $securityNumber,
-                    $symbol,
-                    $description,
-                    UnitType::shares(),
-                    ExpirationRule::neverExpires()
-                ),
-                $variations
-            )
+        return ExpirationRule::tryFor($unitType, $expirationDate)->map(
+            fn (ExpirationRule $expirationRule) =>
+                self::build(
+                    SecurityInfo::from(
+                        $securityNumber,
+                        $symbol,
+                        $description,
+                        $unitType,
+                        $expirationRule
+                    ),
+                    $variations,
+                )
         );
     }
 
-    /** @return Result<Security> */
-    private static function buildOption(
-        SecurityNumber $securityNumber,
-        Symbol $symbol,
-        Description $description,
-        VariationsInterface $variations,
-        ExpirationDate $expirationDate
-    ): Result
-    {
-        return Result::success(
-            OptionSecurity::create(
-                SecurityInfo::from(
-                    $securityNumber,
-                    $symbol,
-                    $description,
-                    UnitType::contracts(),
-                    ExpirationRule::expiresOn($expirationDate)
-                    
-                ),
-                $variations
-            )
+    private static function build(
+        SecurityInfo $securityInfo,
+        VariationsInterface $variations
+    ): Security {
+        return $securityInfo->unitType->delegate(
+            onContracts: fn () => OptionSecurity::create($securityInfo, $variations),
+            onShares: fn () => EquitySecurity::create($securityInfo, $variations),
         );
     }
 }

@@ -19,17 +19,19 @@ use App\Domain\Security\ValueObjects\{
 
 use App\Foundation\{
     Collection,
+    Maybe,
     Result
 };
 
 final class ParsedSecurityRequestDto extends AbstractParsedRequestDto
 {
+    /** @param Maybe<ExpirationDate> $expirationDate */
     private function __construct(
         public readonly SecurityNumber $securityNumber,
         public readonly Symbol $symbol,
         public readonly Description $description,
         public readonly UnitType $unitType,
-        public readonly ExpirationDate $expirationDate
+        public readonly Maybe $expirationDate
     ) {}
 
     /** @return Result<ParsedSecurityRequestDto> */
@@ -40,7 +42,7 @@ final class ParsedSecurityRequestDto extends AbstractParsedRequestDto
             'symbol'            => Symbol::tryFrom($validatedDto->symbol),
             'description'       => Description::tryFrom($validatedDto->description),
             'unit_type'         => UnitType::tryFrom($validatedDto->unitType),
-            'expiration_date'   => ExpirationDate::tryFrom($validatedDto->expirationDate),
+            'expiration_date'   => ExpirationDate::tryFromOrNone($validatedDto->expirationDate),
         ]);
 
         return self::processCollection($collection)->map(

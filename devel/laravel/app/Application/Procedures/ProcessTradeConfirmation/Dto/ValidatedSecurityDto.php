@@ -13,7 +13,7 @@ final class ValidatedSecurityDto extends AbstractValidatedDto
         public readonly string $symbol,
         public readonly string $description,
         public readonly string $unitType,
-        public readonly string $expirationDate
+        public readonly ?string $expirationDate
     ) {}
 
     protected static function requiredFields(): array
@@ -23,7 +23,6 @@ final class ValidatedSecurityDto extends AbstractValidatedDto
             'symbol',
             'description',
             'unit_type',
-            'expiration_date',
         ];
     }
 
@@ -34,7 +33,7 @@ final class ValidatedSecurityDto extends AbstractValidatedDto
             $allValues['symbol'],
             $allValues['description'],
             $allValues['unit_type'],
-            $allValues['expiration_date'],
+            $allValues['expiration_date'] ?? null,
         );
     }
 }
