@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Infrastructure\Laravel\BrickMoney;
 
 use Brick\Money\Money as Brick;
@@ -46,7 +48,7 @@ final class BrickMoneyCalculator implements MoneyCalculator
     private function makeBrick(Monetary $money): Brick
     {
         return Brick::of(
-            $money->getAmount(),
+            (string) $money->getAmount(),
             $money->getCurrency()->getValue()
         );
     }
@@ -54,8 +56,8 @@ final class BrickMoneyCalculator implements MoneyCalculator
     private function fromBrick(Brick $brick): Money
     {
         return Money::create(
-            MoneyAmount::fromString($brick->getAmount()),
-            Currency::fromString($brick->getCurrency())
+            MoneyAmount::fromString((string) $brick->getAmount()),
+            Currency::fromString((string) $brick->getCurrency())
         );
     }
 }

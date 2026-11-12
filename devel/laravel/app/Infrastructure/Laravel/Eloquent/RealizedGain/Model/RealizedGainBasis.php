@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Infrastructure\Laravel\Eloquent\RealizedGain\Model;
 
 use App\Domain\Confirmation\ValueObjects\{
