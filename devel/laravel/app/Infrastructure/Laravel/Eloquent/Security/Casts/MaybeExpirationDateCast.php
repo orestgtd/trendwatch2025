@@ -19,7 +19,7 @@ final class MaybeExpirationDateCast implements CastsAttributes
     /** @return Maybe<ExpirationDate> */
     public function get($model, string $key, $value, array $attributes): Maybe
     {
-        if (is_null($value) || $value === '') {
+        if (is_null($value)) {
             return Maybe::none();
         }
 
