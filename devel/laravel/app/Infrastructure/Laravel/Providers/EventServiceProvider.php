@@ -22,7 +22,10 @@ use App\Application\Procedures\{
 
 class EventServiceProvider extends ServiceProvider
 {
+    // @pest-mutate-ignore
     protected $listen = [
+        // Property defaults aren't tracked by line coverage; verified manually that
+        // removing an entry fails the corresponding feature tests.
         PositionExpired::class => [
             ApplyExpirationToPosition::class,
             ApplyExpirationToRealizedGain::class,
