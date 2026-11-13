@@ -14,3 +14,11 @@ arch(
     'Infrastructure',
     'Presentation',
 ]);
+
+// Catch-all in case a layer gets missed from the with in previous test
+arch(
+    'all application code uses strict types',
+    function () {
+        expect('App')->toUseStrictTypes();
+    }
+);
