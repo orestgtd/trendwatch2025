@@ -35,14 +35,4 @@ final class TradeProcessingOutcomes
     {
         return $this->positionOutcome;
     }
-
-    /** @return array<string, mixed> */
-    public function toArray(): array
-    {
-        return [
-            'confirmation' => $this->requestOutcomes->confirmationOutcome,
-            'security' => $this->requestOutcomes->securityOutcome,
-            'position' => $this->positionOutcome,
-        ];
-    }
 }
