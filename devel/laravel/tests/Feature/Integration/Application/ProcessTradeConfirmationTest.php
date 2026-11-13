@@ -391,3 +391,47 @@ it('accumulates proceeds when adding to a short position', function() {
         ],
     ]);
 });
+
+it('stores event payloads', function() {
+
+    // GIVEN: a trade
+    $trade = [
+        'trade_number' => '001733',
+        'transaction_date' => '2022-05-16',
+        'security_number' => '7653ZG',
+        'symbol' => 'SPX',
+        'description' => "CALL-100 SPX'22 JN@4245",
+        'trade_action' => 'BUY',
+        'position_effect' => 'OPEN',
+        'trade_quantity' => 1,
+        'unit_type' => 'CONTRACTS',
+        'unit_price' => '21',
+        'commission' => '9.99',
+        'us_tax' => '0.02',
+        'expiration_date' => '2022-06-10',
+    ];
+
+    // WHEN & THEN: submit the trade
+    $this->givenTradeData($trade);
+    $this->whenSubmittingTrades();
+    $this->thenTheResponseIsSuccessful('Trade failed: ' . $trade['symbol']);
+
+    // THEN: each event is stored with its payload
+    $this->thenTheDatabaseContainsEvents([
+        [
+            'aggregate_type' => 'trade',
+            'payload->trade_number' => '001733',
+            'payload->security_number' => '7653ZG',
+        ],
+        [
+            'aggregate_type' => 'security',
+            'payload->security_number' => '7653ZG',
+            'payload->trade_number' => '001733',
+        ],
+        [
+            'aggregate_type' => 'position',
+            'payload->security_number' => '7653ZG',
+            'payload->trade_number' => '001733',
+        ],
+    ]);
+});

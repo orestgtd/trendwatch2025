@@ -9,4 +9,7 @@ interface DomainEvent
     public function aggregateType(): string;
     public function aggregateId(): string;
     public function eventType(): string;
+
+    /** @return array<string, string> */
+    public function payload(): array;
 }

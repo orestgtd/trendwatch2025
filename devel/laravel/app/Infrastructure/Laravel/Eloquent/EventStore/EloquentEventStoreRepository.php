@@ -26,8 +26,7 @@ class EloquentEventStoreRepository implements EventPersistenceContract
         $eloquent->aggregate_id = $event->aggregateId();
         $eloquent->event_type = $event->eventType();
 
-        // minimal placeholder
-        $eloquent->payload = json_encode([]);
+        $eloquent->payload = json_encode($event->payload(), JSON_THROW_ON_ERROR);
 
         $eloquent->version = 1;
         $eloquent->occurred_at = now();
