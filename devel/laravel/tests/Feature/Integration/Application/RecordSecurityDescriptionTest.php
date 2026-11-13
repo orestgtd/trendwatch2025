@@ -71,3 +71,51 @@ it('records variations successfully', function() {
         ],
     ]);
 });
+
+it(
+    'accumulates variations across trades',
+    function () {
+
+        // GIVEN: three trades for the same security, each with a different description
+
+        $baseTrade = [
+            'security_number' => '151447',
+            'symbol' => 'CVE',
+            'trade_action' => 'BUY',
+            'position_effect' => 'OPEN',
+            'unit_type' => 'SHARES',
+            'commission' => '4.99',
+            'us_tax' => '0.00',
+            'expiration_date' => null,
+        ];
+
+        $trades = [
+            [...$baseTrade, 'trade_number' => '001733', 'transaction_date' => '2022-05-23',
+                'description' => 'CANONICAL DESC', 'trade_quantity' => 200, 'unit_price' => '21.94'],
+            [...$baseTrade, 'trade_number' => '333499', 'transaction_date' => '2022-05-30',
+                'description' => 'CENOVUS VARIATION 1', 'trade_quantity' => 100, 'unit_price' => '25.00'],
+            [...$baseTrade, 'trade_number' => '412007', 'transaction_date' => '2022-06-06',
+                'description' => 'CENOVUS VARIATION 2', 'trade_quantity' => 50, 'unit_price' => '26.10'],
+        ];
+
+        // WHEN & THEN: submit each trade in order
+        foreach ($trades as $trade) {
+            $this->givenTradeData($trade);
+            $this->whenSubmittingTrades();
+            $this->thenTheResponseIsSuccessful('Trade failed: ' . $trade['trade_number']);
+        }
+
+        // THEN: the first description is canonical, the rest are variations in arrival order
+        $this->thenTheDatabaseContainsSecurities([
+            [
+                'canonical_description' => 'CANONICAL DESC',
+                'variations' => json_encode([
+                    'CENOVUS VARIATION 1',
+                    'CENOVUS VARIATION 2',
+                ]),
+                'unit_type' => 'SHARES',
+            ],
+        ]);
+
+    }
+);
