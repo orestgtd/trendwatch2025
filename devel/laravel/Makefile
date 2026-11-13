@@ -32,7 +32,7 @@ property:
 	php artisan test --testsuite=Property $(if $(TEST),--filter=$(TEST))
 
 mutate:
-	php -d pcov.enabled=1 ./vendor/bin/pest --mutate --everything --bail
+	php -d pcov.enabled=1 ./vendor/bin/pest --mutate --everything --bail --retry
 
 ### General
 
