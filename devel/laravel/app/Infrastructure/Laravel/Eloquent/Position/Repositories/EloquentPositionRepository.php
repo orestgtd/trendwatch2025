@@ -134,11 +134,6 @@ class EloquentPositionRepository implements PositionRepositoryContract
             ]);
     }
 
-    public function delete(Position $position): void
-    {
-        EloquentPosition::where('security_number', (string) $position->getSecurityNumber())->delete();
-    }
-
     private function toEloquent(Position $position): EloquentPosition
     {
         $eloquent = new EloquentPosition();

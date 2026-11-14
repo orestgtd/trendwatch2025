@@ -19,7 +19,6 @@ use App\Domain\{
 interface PositionRepositoryContract
 {
     // Commands
-    public function delete(Position $position): void;
     public function insert(Position $position): void;
     public function updateHolding(
         SecurityNumber $securityNumber,
