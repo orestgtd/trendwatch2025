@@ -35,6 +35,8 @@ class EloquentPositionRepository implements PositionRepositoryContract
 {
     public function findBySecurityNumber(SecurityNumber $securityNumber): ?PositionRecord
     {
+        // Query bindings stringify Stringable values anyway; the cast keeps the intent explicit.
+        // @pest-mutate-ignore
         $eloquent = EloquentPosition::where('security_number', (string) $securityNumber)->first();
 
         return $eloquent

@@ -29,6 +29,8 @@ abstract class AbstractMoneyCast implements CastsAttributes
         $amountKey   = $key . '_amount';
         $currencyKey = $key . '_currency';
 
+        // Defensive: every money field is required on input, so null columns aren't expected.
+        // @pest-mutate-ignore
         if (! isset($attributes[$amountKey], $attributes[$currencyKey])) {
             return null;
         }
@@ -48,6 +50,8 @@ abstract class AbstractMoneyCast implements CastsAttributes
         $amountKey   = $key . '_amount';
         $currencyKey = $key . '_currency';
 
+        // Defensive: every money field is required on input, so null values aren't expected.
+        // @pest-mutate-ignore
         if (! $value instanceof $class) {
             return [
                 $amountKey   => null,

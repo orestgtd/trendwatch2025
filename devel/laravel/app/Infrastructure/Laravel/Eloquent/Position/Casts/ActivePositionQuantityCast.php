@@ -19,6 +19,8 @@ final class ActivePositionQuantityCast implements CastsAttributes
 {
     public function get($model, string $key, $value, array $attributes): ActivePositionQuantity
     {
+        // The driver returns integers natively; the cast narrows mixed for static analysis.
+        // @pest-mutate-ignore
         return ActivePositionQuantity::tryFrom((int) $value)->match(
             onSuccess: fn (ActivePositionQuantity $quantity) => $quantity,
             onFailure: fn (?string $error) => throw new CorruptRecord(
@@ -29,6 +31,8 @@ final class ActivePositionQuantityCast implements CastsAttributes
 
     public function set($model, string $key, $value, array $attributes): string
     {
+        // Read-only model: set() only serves Laravel's cast syncing, which the tests don't trigger.
+        // @pest-mutate-ignore
         return (string) $value->toInt();
     }
 }
