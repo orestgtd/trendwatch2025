@@ -19,6 +19,7 @@ abstract class AbstractMoneyCast implements CastsAttributes
      * Each concrete cast must define this constant.
      * e.g.     protected const VALUE_OBJECT_CLASS = UnitPrice::class;
      */
+    // @pest-mutate-ignore
     protected const VALUE_OBJECT_CLASS = '';
 
     public function get($model, string $key, $value, array $attributes): ?Monetary

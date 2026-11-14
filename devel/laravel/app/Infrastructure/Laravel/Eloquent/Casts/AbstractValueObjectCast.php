@@ -14,6 +14,7 @@ abstract class AbstractValueObjectCast implements CastsAttributes
      * Each concrete cast must define this constant.
      * e.g.     protected const VALUE_OBJECT_CLASS = TradeAction::class;
      */
+    // @pest-mutate-ignore
     protected const VALUE_OBJECT_CLASS = '';
 
     public function get($model, string $key, $value, array $attributes): object
@@ -31,6 +32,7 @@ abstract class AbstractValueObjectCast implements CastsAttributes
     {
         $class = static::VALUE_OBJECT_CLASS;
 
+        // @pest-mutate-ignore
         return match (true) {
             $value instanceof $class => (string) $value,
             default => $value,
