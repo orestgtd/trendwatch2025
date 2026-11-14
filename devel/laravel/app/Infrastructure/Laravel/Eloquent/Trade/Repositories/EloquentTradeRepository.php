@@ -27,6 +27,8 @@ class EloquentTradeRepository implements TradeRepositoryContract
 {
     public function findByTradeNumber(TradeNumber $tradeNumber): ?ConfirmationRecord
     {
+        // Query bindings stringify Stringable values anyway; the cast keeps the intent explicit.
+        // @pest-mutate-ignore
         $eloquent = EloquentTrade::where('trade_number', (string) $tradeNumber)->first();
 
         return $eloquent

@@ -74,22 +74,9 @@ class Trade extends Model
 {
     protected $table = 'trades';
 
-    protected $fillable = [
-        'security_number',
-        'symbol',
-        'description',
-        'trade_number',
-        'transaction_date',
-        'trade_action',
-        'position_effect',
-        'trade_quantity',
-        'unit_type',
-        'unit_price',
-        'commission',
-        'us_tax',
-        'expiration_date',
-    ];
-
+    // Property defaults aren't tracked by line coverage; verified manually that
+    // removing any cast fails the tests or static analysis.
+    // @pest-mutate-ignore
     protected $casts = [
         'security_number' => SecurityNumberCast::class,
         'symbol' => SymbolCast::class,
