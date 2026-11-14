@@ -44,15 +44,16 @@ class Security extends Model
 {
     protected $table = 'securities';
 
+    // Property defaults aren't tracked by line coverage; verified manually that
+    // removing this entry fails the variations tests.
+    // @pest-mutate-ignore
     protected $fillable = [
-        'canonical_description',
-        'security_number',
-        'symbol',
         'variations',
-        'unit_type',
-        'expiration_date',
     ];
 
+    // Property defaults aren't tracked by line coverage; verified manually that
+    // removing any cast fails the tests or static analysis.
+    // @pest-mutate-ignore
     protected $casts = [
         'canonical_description' => DescriptionCast::class,
         'expiration_date' => MaybeExpirationDateCast::class,

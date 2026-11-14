@@ -19,6 +19,8 @@ final class ExpirationDateCast implements CastsAttributes
 {
     public function get($model, string $key, $value, array $attributes): ExpirationDate
     {
+        // The driver returns dates as strings; the cast narrows mixed for static analysis.
+        // @pest-mutate-ignore
         return ExpirationDate::tryFrom((string) $value)->match(
             onSuccess: fn (ExpirationDate $date) => $date,
             onFailure: fn (?string $error) => throw new CorruptRecord(

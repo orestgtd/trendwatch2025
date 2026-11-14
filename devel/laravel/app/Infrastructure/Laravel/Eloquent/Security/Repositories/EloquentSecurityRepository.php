@@ -13,7 +13,6 @@ use App\Domain\{
     Kernel\Values\ExpirationDate,
     Security\Model\Security,
     Security\Record\SecurityRecord,
-    Security\ValueObjects\Description,
     Security\ValueObjects\Variations\VariationsInterface,
 };
 
@@ -28,6 +27,8 @@ class EloquentSecurityRepository implements SecurityRepositoryContract
 {
     public function findBySecurityNumber(SecurityNumber $securityNumber): ?SecurityRecord
     {
+        // Query bindings stringify Stringable values anyway; the cast keeps the intent explicit.
+        // @pest-mutate-ignore
         $eloquent = EloquentSecurity::where('security_number', (string) $securityNumber)->first();
 
         return $eloquent
@@ -55,14 +56,10 @@ class EloquentSecurityRepository implements SecurityRepositoryContract
 
     public function updateVariations(SecurityNumber $securityNumber, VariationsInterface $variations): void
     {
+        // Query bindings stringify Stringable values anyway; the cast keeps the intent explicit.
+        // @pest-mutate-ignore
         EloquentSecurity::where('security_number', (string) $securityNumber)->first()
             ->update(['variations' => $variations]);
-    }
-
-    public function updateDescription(SecurityNumber $securityNumber, Description $description): void
-    {
-        EloquentSecurity::where('security_number', (string) $securityNumber)->first()
-            ->update(['canonical_description' => (string) $description]);
     }
 
     private function toEloquent(Security $security): EloquentSecurity

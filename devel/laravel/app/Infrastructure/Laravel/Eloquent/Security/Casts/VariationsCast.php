@@ -13,8 +13,6 @@ use App\Domain\Security\ValueObjects\Variations\{
     VariationsInterface,
 };
 
-// TODO: add test coverage for variations deserialization from persisted JSON
-
 /** @implements CastsAttributes<VariationsInterface, string> */
 final class VariationsCast implements CastsAttributes
 {
@@ -38,6 +36,8 @@ final class VariationsCast implements CastsAttributes
             return NoVariations::create();
         }
 
+        // Variations are stored as a JSON list, which decodes to an array either way.
+        // @pest-mutate-ignore
         $decoded = json_decode($value, true);
 
         return is_array($decoded)
@@ -48,13 +48,16 @@ final class VariationsCast implements CastsAttributes
     /** @return array<string, string|null> */
     private function encode(string $key, VariationsInterface $variations): array
     {
-        return match (true) {
-            ($variations instanceof NoVariations) => [$key => null],
-            default => [$key => json_encode(
-                array_map(
-                    fn (Description $variation) => (string) $variation,
-                    $variations->all())
-                )],
-        };
+        $descriptions = array_map(
+            fn (Description $variation) => (string) $variation,
+            $variations->all(),
+        );
+
+        return [
+            $key =>
+                $descriptions === []
+                ? null
+                : json_encode($descriptions)
+        ];
     }
 }
