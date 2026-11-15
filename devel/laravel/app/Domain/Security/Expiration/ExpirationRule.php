@@ -68,12 +68,4 @@ final class ExpirationRule
             onNone: $onNeverExpires,
         );
     }
-
-    public function __toString(): string
-    {
-        return $this->match(
-            onExpiresOn: fn (ExpirationDate $date) => (string) $date,
-            onNeverExpires: fn () => '',
-        );
-    }
 }
