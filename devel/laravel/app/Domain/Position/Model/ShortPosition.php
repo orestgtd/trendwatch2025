@@ -136,13 +136,6 @@ final class ShortPosition extends Position
         );
     }
 
-    public function markClosed(): void {}
-
-    public function isClosed(): bool
-    {
-        return false;
-    }
-
     public function getPositionType(): PositionType
     {
         return PositionType::short();
