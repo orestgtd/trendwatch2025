@@ -14,95 +14,95 @@ uses(
     RefreshDatabase::class,
 );
 
-it('records variations successfully', function() {
+$cveBuy = [
+    'trade_number' => '001733',
+    'transaction_date' => '2022-05-23',
+    'security_number' => '151447',
+    'symbol' => 'CVE',
+    'description' => 'CANONICAL DESC',
+    'trade_action' => 'BUY',
+    'position_effect' => 'OPEN',
+    'trade_quantity' => 100,
+    'unit_type' => 'SHARES',
+    'unit_price' => '21.94',
+    'commission' => '4.99',
+    'us_tax' => '0.00',
+    'expiration_date' => null,
+];
 
-    // GIVEN: first trade
-    $trade1 = [
-        'trade_number' => '001733',
-        'transaction_date' => '2022-05-23',
-        'security_number' => '151447',
-        'symbol' => 'CVE',
-        'description' => "CENOVUS ENERGY INC",
-        'trade_action' => 'BUY',
-        'position_effect' => 'OPEN',
-        'trade_quantity' => 200,
-        'unit_type' => 'SHARES',
-        'unit_price' => '21.94',
-        'commission' => '4.99',
-        'us_tax' => '0.00',
-        'expiration_date' => null,
-    ];
+it(
+    'records variations successfully',
+    function() use ($cveBuy) {
 
-    // GIVEN: second trade
-    $trade2 = [
-        'trade_number' => '333499',
-        'transaction_date' => '2022-05-30',
-        'security_number' => '151447',
-        'symbol' => 'CVE',
-        'description' => "CENOVUS ENERGY INCORPORATED",
-        'trade_action' => 'BUY',
-        'position_effect' => 'OPEN',
-        'trade_quantity' => 100,
-        'unit_type' => 'SHARES',
-        'unit_price' => '25.00',
-        'commission' => '1.99',
-        'us_tax' => '0.80',
-        'expiration_date' => null,
-    ];
+        // GIVEN: first trade
+        $trade1 = [
+            ...$cveBuy,
+            'trade_number' => '001733',
+            'transaction_date' => '2022-05-23',
+            'description' => 'CANONICAL DESCRIPTION',
+        ];
 
-    // WHEN & THEN: submit first trade
-    $this->givenTradeData($trade1);
-    $this->whenSubmittingTrades();
-    $this->thenTheResponseIsSuccessful('First trade failed: ' . $trade1['symbol']);
+        // GIVEN: second trade
+        $trade2 = [
+            ...$cveBuy,
+            'trade_number' => '333499',
+            'transaction_date' => '2022-05-30',
+            'description' => 'VARIATION 1',
+        ];
 
-    // WHEN & THEN: submit second trade
-    $this->givenTradeData($trade2);
-    $this->whenSubmittingTrades();
-    $this->thenTheResponseIsSuccessful('Second trade failed: ' . $trade2['symbol']);
+        // WHEN & THEN: submit first trade
+        $this->givenTradeData($trade1);
+        $this->whenSubmittingTrades();
+        $this->thenTheResponseIsSuccessful('First trade failed: ' . $trade1['symbol']);
 
-    $this->thenTheDatabaseContainsSecurities([
-        [
-            'canonical_description' => 'CENOVUS ENERGY INC',
-            'unit_type' => 'SHARES',
-        ],
-        [
-            'variations' => json_encode(['CENOVUS ENERGY INCORPORATED']),
-            'unit_type' => 'SHARES',
-        ],
-    ]);
-});
+        // WHEN & THEN: submit second trade
+        $this->givenTradeData($trade2);
+        $this->whenSubmittingTrades();
+        $this->thenTheResponseIsSuccessful('Second trade failed: ' . $trade2['symbol']);
+
+        $this->thenTheDatabaseContainsSecurities([
+            [
+                'canonical_description' => 'CANONICAL DESCRIPTION',
+                'unit_type' => 'SHARES',
+            ],
+            [
+                'variations' => json_encode(['VARIATION 1']),
+                'unit_type' => 'SHARES',
+            ],
+        ]);
+    }
+);
 
 it(
     'accumulates variations across trades',
-    function () {
+    function () use ($cveBuy) {
 
         // GIVEN: three trades for the same security, each with a different description
 
-        $baseTrade = [
-            'security_number' => '151447',
-            'symbol' => 'CVE',
-            'trade_action' => 'BUY',
-            'position_effect' => 'OPEN',
-            'unit_type' => 'SHARES',
-            'commission' => '4.99',
-            'us_tax' => '0.00',
-            'expiration_date' => null,
+        $trade1 = [
+            ...$cveBuy,
+            'description' => 'CANONICAL DESC',
         ];
 
-        $trades = [
-            [...$baseTrade, 'trade_number' => '001733', 'transaction_date' => '2022-05-23',
-                'description' => 'CANONICAL DESC', 'trade_quantity' => 200, 'unit_price' => '21.94'],
-            [...$baseTrade, 'trade_number' => '333499', 'transaction_date' => '2022-05-30',
-                'description' => 'CENOVUS VARIATION 1', 'trade_quantity' => 100, 'unit_price' => '25.00'],
-            [...$baseTrade, 'trade_number' => '412007', 'transaction_date' => '2022-06-06',
-                'description' => 'CENOVUS VARIATION 2', 'trade_quantity' => 50, 'unit_price' => '26.10'],
+        $trade2 = [
+            ...$cveBuy,
+            'trade_number' => '333499',
+            'transaction_date' => '2022-05-30',
+            'description' => 'CENOVUS VARIATION 1',
+        ];
+
+        $trade3 = [
+            ...$cveBuy,
+            'trade_number' => '412007',
+            'transaction_date' => '2022-06-06',
+            'description' => 'CENOVUS VARIATION 2',
         ];
 
         // WHEN & THEN: submit each trade in order
-        foreach ($trades as $trade) {
+        foreach ([$trade1, $trade2, $trade3] as $trade) {
             $this->givenTradeData($trade);
             $this->whenSubmittingTrades();
-            $this->thenTheResponseIsSuccessful('Trade failed: ' . $trade['trade_number']);
+            $this->thenTheResponseIsSuccessful();
         }
 
         // THEN: the first description is canonical, the rest are variations in arrival order
@@ -122,29 +122,24 @@ it(
 
 it(
     'does not record the canonical description as a variation',
-    function () {
+    function () use ($cveBuy) {
 
         // GIVEN: two trades for the same security with the same description
-        $baseTrade = [
-            'security_number' => '151447',
-            'symbol' => 'CVE',
+
+        $trade1 = [
+            ...$cveBuy,
             'description' => 'CANONICAL DESC',
-            'trade_action' => 'BUY',
-            'position_effect' => 'OPEN',
-            'unit_type' => 'SHARES',
-            'unit_price' => '21.94',
-            'commission' => '4.99',
-            'us_tax' => '0.00',
-            'expiration_date' => null,
         ];
 
-        $trades = [
-            [...$baseTrade, 'trade_number' => '001733', 'transaction_date' => '2022-05-23', 'trade_quantity' => 200],
-            [...$baseTrade, 'trade_number' => '333499', 'transaction_date' => '2022-05-30', 'trade_quantity' => 100],
+        $trade2 = [
+            ...$cveBuy,
+            'trade_number' => '333499',
+            'transaction_date' => '2022-05-30',
+            'description' => 'CANONICAL DESC',
         ];
 
         // WHEN & THEN: submit each trade in order
-        foreach ($trades as $trade) {
+        foreach ([$trade1, $trade2] as $trade) {
             $this->givenTradeData($trade);
             $this->whenSubmittingTrades();
             $this->thenTheResponseIsSuccessful();
@@ -159,4 +154,3 @@ it(
         ]);
     }
 );
-
