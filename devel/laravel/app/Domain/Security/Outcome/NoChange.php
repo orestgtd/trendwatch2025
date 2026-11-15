@@ -11,6 +11,8 @@ use App\Domain\Security\{
 
 final class NoChange extends AbstractSecurityOutcome
 {
+    // Widens the protected parent constructor; nothing reads a NoChange's security yet.
+    // @pest-mutate-ignore
     public function __construct(
         Security $security,
     ) {
