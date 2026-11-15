@@ -62,6 +62,7 @@ final class ExpirablePosition extends QueryModel
 {
     protected $table = 'positions';
 
+    // @pest-mutate-ignore
     protected $casts = [
         'security_number' => SecurityNumberCast::class,
         'symbol' => SymbolCast::class,

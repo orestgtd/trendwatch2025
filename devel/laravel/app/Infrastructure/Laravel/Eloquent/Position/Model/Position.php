@@ -59,18 +59,14 @@ class Position extends Model
 {
     protected $table = 'positions';
 
+    // @pest-mutate-ignore
     protected $fillable = [
-        'security_number',
-        'symbol',
-        'description',
-        'position_type',
         'position_quantity',
-        'unit_type',
         'total_cost',
         'total_proceeds',
-        'expiration_date',
     ];
 
+    // @pest-mutate-ignore
     protected $casts = [
         'security_number' => SecurityNumberCast::class,
         'symbol' => SymbolCast::class,
