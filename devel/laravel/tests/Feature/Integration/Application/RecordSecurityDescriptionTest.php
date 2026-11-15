@@ -154,3 +154,52 @@ it(
         ]);
     }
 );
+
+it(
+    'does not record a variation twice',
+    function () use ($cveBuy) {
+
+        // GIVEN: a canonical description, two variations, then the first variation again
+
+        $trade1 = [
+            ...$cveBuy,
+            'description' => 'CANONICAL DESC',
+        ];
+
+        $trade2 = [
+            ...$cveBuy,
+            'trade_number' => '333499',
+            'transaction_date' => '2022-05-30',
+            'description' => 'VARIATION 1',
+        ];
+
+        $trade3 = [
+            ...$cveBuy,
+            'trade_number' => '412007',
+            'transaction_date' => '2022-06-06',
+            'description' => 'VARIATION 2',
+        ];
+
+        $trade4 = [
+            ...$cveBuy,
+            'trade_number' => '412008',
+            'transaction_date' => '2022-06-13',
+            'description' => 'VARIATION 1',
+        ];
+
+        // WHEN & THEN: submit each trade in order
+        foreach ([$trade1, $trade2, $trade3, $trade4] as $trade) {
+            $this->givenTradeData($trade);
+            $this->whenSubmittingTrades();
+            $this->thenTheResponseIsSuccessful();
+        }
+
+        // THEN: each variation is recorded once, in first-seen order
+        $this->thenTheDatabaseContainsSecurities([
+            [
+                'canonical_description' => 'CANONICAL DESC',
+                'variations' => json_encode(['VARIATION 1', 'VARIATION 2']),
+            ],
+        ]);
+    }
+);
