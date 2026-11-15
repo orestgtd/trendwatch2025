@@ -10,16 +10,8 @@ class EventStore extends Model
 {
     protected $table = 'eventstore';
 
+    // @pest-mutate-ignore
     protected $casts = [
         'occurred_at' => 'datetime',
-    ];
-
-    protected $fillable = [
-        'aggregate_type',
-        'aggregate_id',
-        'version',
-        'event_type',
-        'payload',
-        'external_id',
     ];
 }

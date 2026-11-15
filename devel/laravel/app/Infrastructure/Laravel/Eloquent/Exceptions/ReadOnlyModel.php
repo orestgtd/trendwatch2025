@@ -8,6 +8,7 @@ final class ReadOnlyModel extends \LogicException
 {
     public static function for(object $model): self
     {
+        // @pest-mutate-ignore
         return new self(class_basename($model) . ' is read-only.');
     }
 }

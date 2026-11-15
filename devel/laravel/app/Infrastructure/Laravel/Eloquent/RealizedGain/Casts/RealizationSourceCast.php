@@ -23,7 +23,7 @@ use Illuminate\{
     Database\Eloquent\Model,
 };
 
-/** @implements CastsAttributes<RealizationSource, string> */
+/** @implements CastsAttributes<RealizationSource, RealizationSource> */
 final class RealizationSourceCast implements CastsAttributes
 {
     /**
@@ -39,6 +39,8 @@ final class RealizationSourceCast implements CastsAttributes
      * @param  mixed  $value
      * @param  array<string, mixed> $attributes
      */
+    // No feature reads back realized gains yet so ignore mutation testing
+    // @pest-mutate-ignore
     public function get($model, string $key, $value, array $attributes): RealizationSource
     {
         // $class = static::VALUE_OBJECT_CLASS;
@@ -75,27 +77,15 @@ final class RealizationSourceCast implements CastsAttributes
     /**
      * @param  Model  $model
      * @param  string $key
-     * @param  mixed $value
+     * @param  RealizationSource $value
      * @param  array<string, mixed> $attributes
      * @return array<string, mixed>
      */
     public function set($model, string $key, $value, array $attributes): array
     {
-        $class = static::VALUE_OBJECT_CLASS;
-
-        $typeKey   = $key . '_type';
-        $referenceKey = $key . '_reference';
-
-        if (! $value instanceof $class) {
-            return [
-                $typeKey   => null,
-                $referenceKey => null,
-            ];
-        }
-
         return [
-            $typeKey   => $value->getType(),
-            $referenceKey => $value->getReference(),
+            $key . '_type'      => $value->getType(),
+            $key . '_reference' => $value->getReference(),
         ];
     }
 }

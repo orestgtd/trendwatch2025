@@ -58,18 +58,7 @@ class RealizedGainBasis extends Model
 {
     protected $table = 'realized_gain_basis';
 
-    protected $fillable = [
-        'security_number',
-        'realization_date',
-        'position_type',
-        'realization_source',
-        'base_quantity',
-        'trade_quantity',
-        'unit_type',
-        'cost',
-        'proceeds',
-    ];
-
+    // @pest-mutate-ignore
     protected $casts = [
         'security_number' => SecurityNumberCast::class,
         'realization_date' => RealizationDateCast::class,

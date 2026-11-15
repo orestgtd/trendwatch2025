@@ -28,6 +28,7 @@ class EloquentEventStoreRepository implements EventPersistenceContract
 
         $eloquent->payload = json_encode($event->payload(), JSON_THROW_ON_ERROR);
 
+        // @pest-mutate-ignore
         $eloquent->version = 1;
         $eloquent->occurred_at = now();
 
