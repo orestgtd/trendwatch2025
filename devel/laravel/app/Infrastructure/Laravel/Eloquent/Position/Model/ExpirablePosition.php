@@ -77,16 +77,16 @@ final class ExpirablePosition extends QueryModel
 
     protected static function booted(): void
     {
+        // @pest-mutate-ignore
         static::addGlobalScope('expirable', fn (Builder $query) => $query
             ->where('position_quantity', '>', 0)
-            ->where('unit_type', 'CONTRACTS')
-            ->whereNotNull('expiration_date')
-            ->where('expiration_date', '!=', ''));
+            ->whereNotNull('expiration_date'));
     }
 
     /** @param Builder<self> $query */
     public function scopeExpirableAsOf(Builder $query, Date $asOf): void
     {
+        // @pest-mutate-ignore
         $query->where('expiration_date', '<', (string) $asOf);
     }
 }

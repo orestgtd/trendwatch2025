@@ -122,3 +122,27 @@ it(
         $this->thenTheExpiredCountIs(0);
     }
 );
+
+it(
+    'does not expire positions before their expiration date has passed',
+    function (string $asOf) use ($btoCall) {
+
+        // GIVEN: an open option position which expires on 2026-01-15
+
+        $openingTrade = [...$btoCall, 'expiration_date' => '2026-01-15'];
+
+        $this->givenTradeData($openingTrade);
+        $this->whenSubmittingTrades();
+        $this->thenTheResponseIsSuccessful();
+
+        // WHEN: positions are expired as of a date that hasn't passed the expiration
+        $this->whenExpiringPositions($asOf);
+
+        // THEN: nothing is expired
+        $this->thenTheResponseIsSuccessful();
+        $this->thenTheExpiredCountIs(0);
+    }
+)->with([
+    'before expiration' => '2026-01-10',
+    'on expiration date' => '2026-01-15',
+]);
