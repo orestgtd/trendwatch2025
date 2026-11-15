@@ -1,10 +1,12 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Support\ConfirmationsApiGivenWhenThen;
 
 uses(RefreshDatabase::class);
+uses(ConfirmationsApiGivenWhenThen::class);
 
-it('returns a list of realized gains', function () {
+it('returns an empty list when there are no realized gains', function () {
     $response = $this->get('/api/beta/realized_gains');
 
     $response
@@ -25,4 +27,54 @@ it('returns a list of realized gains', function () {
             ],
             'count',
         ]);
+});
+
+it('returns a list of realized gains', function () {
+
+    // GIVEN: a position opened and then closed, realizing a gain
+    $open = [
+        'trade_number' => '001733',
+        'transaction_date' => '2022-05-16',
+        'security_number' => '7653ZG',
+        'symbol' => 'SPX',
+        'description' => "CALL-100 SPX'22 JN@4245",
+        'trade_action' => 'BUY',
+        'position_effect' => 'OPEN',
+        'trade_quantity' => 1,
+        'unit_type' => 'CONTRACTS',
+        'unit_price' => '21',
+        'commission' => '9.99',
+        'us_tax' => '0.02',
+        'expiration_date' => '2022-06-10',
+    ];
+    $close = [
+        ...$open,
+        'trade_number' => '001734',
+        'transaction_date' => '2022-05-17',
+        'trade_action' => 'SELL',
+        'position_effect' => 'CLOSE',
+    ];
+
+    foreach ([$open, $close] as $trade) {
+        $this->givenTradeData($trade);
+        $this->whenSubmittingTrades();
+        $this->thenTheResponseIsSuccessful();
+    }
+
+    // WHEN: realized gains are listed
+    $response = $this->get('/api/beta/realized_gains');
+
+    // THEN: the realized gain is returned with its values
+    $response
+        ->assertStatus(200)
+        ->assertJsonPath('count', 1)
+        ->assertJsonPath('data.0.security_number', '7653ZG')
+        ->assertJsonPath('data.0.realization_date', '2022-05-17')
+        ->assertJsonPath('data.0.position_type', 'LONG')
+        ->assertJsonPath('data.0.base_quantity', '1')
+        ->assertJsonPath('data.0.trade_quantity', '1')
+        ->assertJsonPath('data.0.unit_type', 'CONTRACTS')
+        ->assertJsonPath('data.0.cost', 'USD 2110.01')
+        ->assertJsonPath('data.0.proceeds', 'USD 2089.99')
+        ->assertJsonPath('data.0.realization_source', 'TRADE 001734');
 });
