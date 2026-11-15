@@ -119,3 +119,44 @@ it(
 
     }
 );
+
+it(
+    'does not record the canonical description as a variation',
+    function () {
+
+        // GIVEN: two trades for the same security with the same description
+        $baseTrade = [
+            'security_number' => '151447',
+            'symbol' => 'CVE',
+            'description' => 'CANONICAL DESC',
+            'trade_action' => 'BUY',
+            'position_effect' => 'OPEN',
+            'unit_type' => 'SHARES',
+            'unit_price' => '21.94',
+            'commission' => '4.99',
+            'us_tax' => '0.00',
+            'expiration_date' => null,
+        ];
+
+        $trades = [
+            [...$baseTrade, 'trade_number' => '001733', 'transaction_date' => '2022-05-23', 'trade_quantity' => 200],
+            [...$baseTrade, 'trade_number' => '333499', 'transaction_date' => '2022-05-30', 'trade_quantity' => 100],
+        ];
+
+        // WHEN & THEN: submit each trade in order
+        foreach ($trades as $trade) {
+            $this->givenTradeData($trade);
+            $this->whenSubmittingTrades();
+            $this->thenTheResponseIsSuccessful();
+        }
+
+        // THEN: the description stays canonical and no variation is recorded
+        $this->thenTheDatabaseContainsSecurities([
+            [
+                'canonical_description' => 'CANONICAL DESC',
+                'variations' => null,
+            ],
+        ]);
+    }
+);
+
