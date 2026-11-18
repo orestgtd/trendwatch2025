@@ -33,7 +33,7 @@ final class ExpirationDate
     /** @return Result<Maybe<ExpirationDate>> */
     public static function tryFromOrNone(?string $value): Result
     {
-        return $value === null || $value === ''
+        return $value === null
             ? Result::success(Maybe::none())
             : self::tryFrom($value)
                 ->map(fn (ExpirationDate $date) => Maybe::some($date));
