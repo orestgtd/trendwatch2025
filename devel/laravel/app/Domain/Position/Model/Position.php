@@ -84,8 +84,6 @@ abstract class Position
     public function getSymbol(): Symbol { return $this->securityInfo->symbol; }
     public function getUnitType(): UnitType { return $this->securityInfo->unitType; }
 
-    public function isLong(): bool { return $this->getPositionType()->isLong(); }
-    public function isShort(): bool { return $this->getPositionType()->isShort(); }
     public function isExpiredAsOf(Date $asOf): bool { return $this->securityInfo->isExpiredAsOf($asOf); }
 
     protected function __construct(
