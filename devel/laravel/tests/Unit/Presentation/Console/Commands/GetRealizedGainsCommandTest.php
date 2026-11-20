@@ -22,6 +22,15 @@ it('lists realized gains', function() {
 
     // Act & Assert
     $this->artisan('list:realized_gains')
+        ->expectsTable(
+            ['Security', 'Realization Date', 'Position Type', 'Base Qty', 'Trade Qty', 'Unit Type', 'Cost', 'Proceeds', 'Realization Source'],
+            [
+                [
+                    'MSFT', '2026-01-31', 'LONG', '100', '100',
+                    'SHARES', 'USD $28500.00', 'USD $30250.00', 'TRADE T0001'
+                ],
+            ],
+        )
         ->expectsOutput('1 realized gains listed.')
         ->assertExitCode(0);
 });
