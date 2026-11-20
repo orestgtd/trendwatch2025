@@ -54,4 +54,3 @@ final class ExpirationDate
         return (string) $this->date;
     }
 }
-

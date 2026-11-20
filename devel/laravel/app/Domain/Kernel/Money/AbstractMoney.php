@@ -40,7 +40,7 @@ abstract class AbstractMoney implements Monetary
     /** @return Result<static> */
     public static function tryFromOrZero(?string $moneyValue, ?string $currencyValue = null): Result
     {
-         return (empty($moneyValue) || trim($moneyValue) === '')
+        return empty($moneyValue)
             ? static::tryFrom('0.00', $currencyValue)
             : static::tryFrom($moneyValue, $currencyValue);
     }
