@@ -6,7 +6,7 @@ use Tests\Support\ConfirmationsApiGivenWhenThen;
 uses(ConfirmationsApiGivenWhenThen::class);
 uses(RefreshDatabase::class);
 
-$spxOpen = [
+$spxCallOpen = [
     'trade_number' => '001733',
     'transaction_date' => '2022-05-16',
     'security_number' => '7653ZG',
@@ -20,6 +20,15 @@ $spxOpen = [
     'commission' => '9.99',
     'us_tax' => '0.02',
     'expiration_date' => '2022-06-10',
+];
+
+$cveSharesOpen = [
+    ...$spxCallOpen,
+    'security_number' => '151447',
+    'symbol' => 'CVE',
+    'description' => 'CENOVUS ENERGY INC',
+    'unit_type' => 'SHARES',
+    'expiration_date' => null,
 ];
 
 it(
@@ -41,10 +50,10 @@ it(
 
 it(
     'returns a list of positions',
-    function () use ($spxOpen) {
+    function () use ($spxCallOpen) {
 
         // GIVEN: an open position
-        $this->givenTradeData($spxOpen);
+        $this->givenTradeData($spxCallOpen);
         $this->whenSubmittingTrades();
         $this->thenTheResponseIsSuccessful();
 
@@ -79,10 +88,10 @@ it(
 
 it(
     'excludes closed positions',
-    function () use ($spxOpen) {
+    function () use ($spxCallOpen) {
 
         // GIVEN: a position opened and then fully closed
-        $open = $spxOpen;
+        $open = $spxCallOpen;
         $close = [
             ...$open,
             'trade_number' => '001734',
@@ -107,10 +116,10 @@ it(
 
 it(
     'accumulates cost across trades on the same position',
-    function () use ($spxOpen) {
+    function () use ($spxCallOpen) {
 
         // GIVEN: two opening trades for the same security
-        $first = $spxOpen;
+        $first = $spxCallOpen;
         $second = [
             ...$first,
             'trade_number' => '001734',
@@ -130,5 +139,25 @@ it(
             ->assertJsonPath('count', 1)
             ->assertJsonPath('data.0.quantity', '2')
             ->assertJsonPath('data.0.cost', 'USD 4220.02');
+    }
+);
+
+it(
+    'returns a position without an expiration date',
+    function () use ($cveSharesOpen) {
+
+        // GIVEN: an open share position
+        $sharesOpen = $cveSharesOpen;
+
+        $this->givenTradeData($sharesOpen);
+        $this->whenSubmittingTrades();
+        $this->thenTheResponseIsSuccessful();
+
+        // WHEN: positions are listed
+        // THEN: the position has no expiration
+        $this->getJson('/api/beta/positions')
+            ->assertOk()
+            ->assertJsonPath('count', 1)
+            ->assertJsonPath('data.0.expiration_date', '');
     }
 );
