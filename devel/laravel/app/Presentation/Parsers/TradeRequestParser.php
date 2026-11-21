@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Presentation\Parsers;
 
 use App\Application\Procedures\ProcessTradeConfirmation\{
+    Dto\ParsedSecurityRequestDto,
     Dto\ParsedTradeData,
+    Dto\ParsedTradeRequestDto,
     Services\Parser\TradeParser,
     Services\Parser\SecurityParser,
 };
@@ -28,25 +30,9 @@ final class TradeRequestParser
      */
     public function parse(array $request): Result
     {
-        // Parse trade
-        $resultConfirmation = $this->tradeParser->parse($request);
-
-        if ($resultConfirmation->isFailure()) {
-            return Result::failure($resultConfirmation->getError());
-        }
-
-        // Parse security
-        $resultSecurity = $this->securityParser->parse($request);
-
-        if ($resultSecurity->isFailure()) {
-            return Result::failure($resultSecurity->getError());
-        }
-
-        // Return parsed results
-        return Result::success(
-            new ParsedTradeData(
-                $resultConfirmation->getValue(),
-                $resultSecurity->getValue()
+        return $this->tradeParser->parse($request)->bind(
+            fn (ParsedTradeRequestDto $trade) => $this->securityParser->parse($request)->map(
+                fn (ParsedSecurityRequestDto $security) => new ParsedTradeData($trade, $security)
             )
         );
     }

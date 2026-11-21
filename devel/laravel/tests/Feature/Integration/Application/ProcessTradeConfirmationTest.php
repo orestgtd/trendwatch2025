@@ -14,117 +14,122 @@ uses(
     RefreshDatabase::class,
 );
 
-it('imports multiple trades successfully', function() {
+$spxCallOpen = [
+    'trade_number' => '001733',
+    'transaction_date' => '2022-05-16',
+    'security_number' => '7653ZG',
+    'symbol' => 'SPX',
+    'description' => "CALL-100 SPX'22 JN@4245",
+    'trade_action' => 'BUY',
+    'position_effect' => 'OPEN',
+    'trade_quantity' => 1,
+    'unit_type' => 'CONTRACTS',
+    'unit_price' => '21',
+    'commission' => '9.99',
+    'us_tax' => '0.02',
+    'expiration_date' => '2022-06-10',
+];
 
-    // GIVEN: first trade
-    $trade1 = [
-        'trade_number' => '001733',
-        'transaction_date' => '2022-05-16',
-        'security_number' => '7653ZG',
-        'symbol' => 'SPX',
-        'description' => "CALL-100 SPX'22 JN@4245",
-        'trade_action' => 'BUY',
-        'position_effect' => 'OPEN',
-        'trade_quantity' => 1,
-        'unit_type' => 'CONTRACTS',
-        'unit_price' => '21',
-        'commission' => '9.99',
-        'us_tax' => '0.02',
-        'expiration_date' => '2022-06-10',
-    ];
+it(
+    'imports multiple trades successfully',
+    function() use ($spxCallOpen) {
 
-    // GIVEN: second trade
-    $trade2 = [
-        'trade_number' => '333499',
-        'transaction_date' => '2022-05-23',
-        'security_number' => '151447',
-        'symbol' => 'CVE',
-        'description' => "CENOVUS ENERGY INC",
-        'trade_action' => 'BUY',
-        'position_effect' => 'OPEN',
-        'trade_quantity' => 200,
-        'unit_type' => 'SHARES',
-        'unit_price' => '21.94',
-        'commission' => '12.40',
-        'us_tax' => '0.49',
-        'expiration_date' => null,
-    ];
+        // GIVEN: first trade
+        $trade1 = $spxCallOpen;
 
-    // WHEN & THEN: submit first trade
-    $this->givenTradeData($trade1);
-    $this->whenSubmittingTrades();
-    $this->thenTheResponseIsSuccessful('First trade failed: ' . $trade1['symbol']);
-
-    // WHEN & THEN: submit second trade
-    $this->givenTradeData($trade2);
-    $this->whenSubmittingTrades();
-    $this->thenTheResponseIsSuccessful('Second trade failed: ' . $trade2['symbol']);
-
-    // THEN: verify database contains both trades
-    $this->thenTheDatabaseContainsTrades([
-        [
-            'trade_number' => '001733',
-            'transaction_date' => '2022-05-16',
-            'security_number' => '7653ZG',
-            'symbol' => 'SPX',
-            'trade_action' => 'BUY',
-            'position_effect' => 'OPEN',
-            'trade_quantity' => 1,
-            'unit_type' => 'CONTRACTS',
-            'unit_price_amount' => '21',
-            'unit_price_currency' => 'USD',
-            'commission_amount' => '9.99',
-            'commission_currency' => 'USD',
-            'us_tax_amount' => '0.02',
-            'us_tax_currency' => 'USD',
-        ],
-        [
+        // GIVEN: second trade
+        $trade2 = [
             'trade_number' => '333499',
             'transaction_date' => '2022-05-23',
             'security_number' => '151447',
             'symbol' => 'CVE',
+            'description' => "CENOVUS ENERGY INC",
             'trade_action' => 'BUY',
             'position_effect' => 'OPEN',
             'trade_quantity' => 200,
             'unit_type' => 'SHARES',
-            'unit_price_amount' => '21.94',
-            'unit_price_currency' => 'USD',
-            'commission_amount' => '12.40',
-            'commission_currency' => 'USD',
-            'us_tax_amount' => '0.49',
-            'us_tax_currency' => 'USD',
-        ],
-    ]);
+            'unit_price' => '21.94',
+            'commission' => '12.40',
+            'us_tax' => '0.49',
+            'expiration_date' => null,
+        ];
 
-    $this->thenTheDatabaseContainsSecurities([
-        ['canonical_description' => 'CALL-100 SPX\'22 JN@4245'],
-        ['canonical_description' => 'CENOVUS ENERGY INC'],
-    ]);
+        // WHEN & THEN: submit first trade
+        $this->givenTradeData($trade1);
+        $this->whenSubmittingTrades();
+        $this->thenTheResponseIsSuccessful('First trade failed: ' . $trade1['symbol']);
 
-    $this->thenTheDatabaseContainsPositions([
-        [
-            'security_number' => '7653ZG',
-            'symbol' => 'SPX',
-            'position_quantity' => 1,
-            'unit_type' => 'CONTRACTS',
-            'total_cost_amount' => '2110.01', // 21 * 1 * 100 + 9.99 + 0.02
-            'total_cost_currency' => 'USD',
-            'expiration_date' => '2022-06-10',
-        ],
-        [
-            'security_number' => '151447',
-            'symbol' => 'CVE',
-            'position_quantity' => 200,
-            'unit_type' => 'SHARES',
-            'total_cost_amount' => '4400.89',   // 200 * 21.94 + 12.40 + 0.49
-            'total_cost_currency' => 'USD',
-        ],
-    ]);
+        // WHEN & THEN: submit second trade
+        $this->givenTradeData($trade2);
+        $this->whenSubmittingTrades();
+        $this->thenTheResponseIsSuccessful('Second trade failed: ' . $trade2['symbol']);
 
-    $this->thenTheDatabaseContainsEvents([
-        ['aggregate_type' => 'trade'],
-    ]);
-});
+        // THEN: verify database contains both trades
+        $this->thenTheDatabaseContainsTrades([
+            [
+                'trade_number' => '001733',
+                'transaction_date' => '2022-05-16',
+                'security_number' => '7653ZG',
+                'symbol' => 'SPX',
+                'trade_action' => 'BUY',
+                'position_effect' => 'OPEN',
+                'trade_quantity' => 1,
+                'unit_type' => 'CONTRACTS',
+                'unit_price_amount' => '21',
+                'unit_price_currency' => 'USD',
+                'commission_amount' => '9.99',
+                'commission_currency' => 'USD',
+                'us_tax_amount' => '0.02',
+                'us_tax_currency' => 'USD',
+            ],
+            [
+                'trade_number' => '333499',
+                'transaction_date' => '2022-05-23',
+                'security_number' => '151447',
+                'symbol' => 'CVE',
+                'trade_action' => 'BUY',
+                'position_effect' => 'OPEN',
+                'trade_quantity' => 200,
+                'unit_type' => 'SHARES',
+                'unit_price_amount' => '21.94',
+                'unit_price_currency' => 'USD',
+                'commission_amount' => '12.40',
+                'commission_currency' => 'USD',
+                'us_tax_amount' => '0.49',
+                'us_tax_currency' => 'USD',
+            ],
+        ]);
+
+        $this->thenTheDatabaseContainsSecurities([
+            ['canonical_description' => 'CALL-100 SPX\'22 JN@4245'],
+            ['canonical_description' => 'CENOVUS ENERGY INC'],
+        ]);
+
+        $this->thenTheDatabaseContainsPositions([
+            [
+                'security_number' => '7653ZG',
+                'symbol' => 'SPX',
+                'position_quantity' => 1,
+                'unit_type' => 'CONTRACTS',
+                'total_cost_amount' => '2110.01', // 21 * 1 * 100 + 9.99 + 0.02
+                'total_cost_currency' => 'USD',
+                'expiration_date' => '2022-06-10',
+            ],
+            [
+                'security_number' => '151447',
+                'symbol' => 'CVE',
+                'position_quantity' => 200,
+                'unit_type' => 'SHARES',
+                'total_cost_amount' => '4400.89',   // 200 * 21.94 + 12.40 + 0.49
+                'total_cost_currency' => 'USD',
+            ],
+        ]);
+
+        $this->thenTheDatabaseContainsEvents([
+            ['aggregate_type' => 'trade'],
+        ]);
+    }
+);
 
 it('fails when inserting duplicate trade number', function() {
 
@@ -435,3 +440,35 @@ it('stores event payloads', function() {
         ],
     ]);
 });
+
+it(
+    'rejects a trade with an invalid trade field',
+    function () use ($spxCallOpen) {
+
+        // GIVEN: a trade with a non-numeric quantity
+        $this->givenTradeData([...$spxCallOpen, 'trade_quantity' => 'abc']);
+
+        // WHEN: the trade is submitted
+        $this->whenSubmittingTrades();
+
+        // THEN: it is rejected
+        $this->thenTheResponseFails();
+    }
+);
+
+it(
+    'rejects a trade with a missing security field',
+    function () use ($spxCallOpen) {
+
+        // GIVEN: a trade without a symbol
+        $trade = $spxCallOpen;
+        unset($trade['symbol']);
+        $this->givenTradeData($trade);
+
+        // WHEN: the trade is submitted
+        $this->whenSubmittingTrades();
+
+        // THEN: it is rejected
+        $this->thenTheResponseFails();
+    }
+);
