@@ -7,6 +7,8 @@ trait ConfirmationsApiGivenWhenThen
 {
     use ApiGivenWhenThen;
 
+    abstract public function postJson(mixed $uri, array $data = [], array $headers = [], $options = 0);
+
     protected array $tradePayload = [];
 
     /** ---------------- GIVEN ---------------- */
