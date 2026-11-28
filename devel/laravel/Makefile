@@ -26,7 +26,7 @@ integration:
 	php artisan test --testsuite=Integration $(if $(TEST),--filter=$(TEST))
 
 coverage:
-	php -d pcov.enabled=1 ./vendor/bin/phpunit --coverage-html coverage
+	php -d pcov.enabled=1 ./vendor/bin/pest --coverage-html coverage
 
 mutate:
 	php -d pcov.enabled=1 ./vendor/bin/pest --mutate --everything --bail
