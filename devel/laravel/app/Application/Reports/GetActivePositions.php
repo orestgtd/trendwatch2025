@@ -14,7 +14,7 @@ use App\Domain\{
 
 use App\Foundation\Result;
 
-final class GetActivePositions
+class GetActivePositions
 {
     public function __construct(
         private readonly GetActivePositionsQuery $query

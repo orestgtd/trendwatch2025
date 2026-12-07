@@ -132,6 +132,11 @@ expect()->extend('toBeRealizationSource', function (
 |
 */
 
+function givenActivePositionsHandles(mixed $result): void
+{
+    MockHandler::handleActivePositions($result);
+}
+
 function givenExpirablePositionHandles(mixed $result): void
 {
     MockHandler::handleExpirablePositions($result);
