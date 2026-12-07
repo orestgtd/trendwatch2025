@@ -23,16 +23,11 @@ use App\Presentation\{
     Parsers\TradeRequestParser,
 };
 
-// use App\Presentation\{
-//     Http\Presenters\SummaryPresenter,
-// };
-
 final class TradeConfirmationController
 {
     public function __construct(
         private ProcessTradeConfirmation $usecase,
         private TradeRequestParser $parser,
-        // private SummaryPresenter $presenter,
     ) {}
 
     public function store(Request $request): JsonResponse
