@@ -46,6 +46,21 @@ final class PositionBuilder
         private ExpirationRule $expirationRule,
     ) {}
 
+    public static function LongShares(): self
+    {
+        return new self(
+            SecurityNumber::fromString('2113'),
+            Symbol::fromString('YYZ'),
+            Description::fromString('Security Under Pressure'),
+            PositionType::long(),
+            PositionQuantity::fromInt(100),
+            UnitType::shares(),
+            CostAmount::zero(Currency::default()),
+            ProceedsAmount::zero(Currency::default()),
+            ExpirationRule::neverExpires(),
+        );
+    }
+
     public static function LongCall(Date $expirationDate): self
     {
         return new self(

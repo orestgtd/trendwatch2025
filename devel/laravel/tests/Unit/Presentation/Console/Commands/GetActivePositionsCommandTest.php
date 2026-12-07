@@ -27,21 +27,27 @@ it('reports when no positions are found', function () {
         ->assertExitCode(0);
 });
 
-it('lists an active position as a table row', function () {
-    $position = PositionBuilder::LongCall(
-        expirationDate: Date::fromString('2022-08-19')
-    )
+it('lists active positions as table rows', function () {
+
+    $call = PositionBuilder::LongCall(Date::fromString('2022-08-19'))
         ->withSecurityNumber('R40')
         ->build();
 
-    givenActivePositionsHandles(Result::success([$position]));
+    $stock = PositionBuilder::LongShares()
+        ->withSecurityNumber('S50')
+        ->build();
+
+    givenActivePositionsHandles(Result::success([$call, $stock]));
 
     $this->artisan(GetActivePositionsCommand::class)
         ->expectsTable(
             ['Security', 'Symbol', 'Position Type', 'Qty', 'Cost', 'Proceeds', 'Expiration Date'],
-            [['R40', 'YYZ', 'LONG', '1', 'USD $0.00', 'USD $0.00', "\x1b[0;31m2022-08-19 EXPIRED\x1b[0m"]],
+            [
+                ['R40', 'YYZ', 'LONG', '1', 'USD $0.00', 'USD $0.00', "\x1b[0;31m2022-08-19 EXPIRED\x1b[0m"],
+                ['S50', 'YYZ', 'LONG', '100', 'USD $0.00', 'USD $0.00', ''],
+            ],
         )
-        ->expectsOutput('1 positions listed.')
+        ->expectsOutput('2 positions listed.')
         ->assertExitCode(0);
 });
 
