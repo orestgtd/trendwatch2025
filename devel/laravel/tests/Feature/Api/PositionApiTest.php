@@ -3,6 +3,10 @@
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\ConfirmationsApiGivenWhenThen;
 
+use App\Foundation\{
+    Result,
+};
+
 uses(ConfirmationsApiGivenWhenThen::class);
 uses(RefreshDatabase::class);
 
@@ -161,5 +165,16 @@ it(
             ->assertOk()
             ->assertJsonPath('count', 1)
             ->assertJsonPath('data.0.expiration_date', '');
+    }
+);
+
+it(
+    'reports an error when positions cannot be listed',
+    function () {
+        givenActivePositionsHandles(Result::failure('Something went wrong'));
+
+        $this->getJson('/api/beta/positions')
+            ->assertStatus(500)
+            ->assertJsonPath('error', 'Something went wrong');
     }
 );

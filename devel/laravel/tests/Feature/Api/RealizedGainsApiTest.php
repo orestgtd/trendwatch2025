@@ -3,6 +3,10 @@
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\ConfirmationsApiGivenWhenThen;
 
+use App\Foundation\{
+    Result,
+};
+
 uses(RefreshDatabase::class);
 uses(ConfirmationsApiGivenWhenThen::class);
 
@@ -77,4 +81,12 @@ it('returns a list of realized gains', function () {
         ->assertJsonPath('data.0.cost', 'USD 2110.01')
         ->assertJsonPath('data.0.proceeds', 'USD 2089.99')
         ->assertJsonPath('data.0.realization_source', 'TRADE 001734');
+});
+
+it('reports an error when realized gains cannot be listed', function () {
+    givenRealizedGainsHandles(Result::failure('Something went wrong'));
+
+    $this->getJson('/api/beta/realized_gains')
+        ->assertStatus(500)
+        ->assertJsonPath('error', 'Something went wrong');
 });
