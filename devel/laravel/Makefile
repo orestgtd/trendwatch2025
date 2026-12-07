@@ -31,8 +31,19 @@ coverage:
 property:
 	php artisan test --testsuite=Property $(if $(TEST),--filter=$(TEST))
 
+#### Mutation testing
+
 mutate:
-	php -d pcov.enabled=1 ./vendor/bin/pest --mutate --everything --bail --retry
+	php -d pcov.enabled=1 -d memory_limit=2G ./vendor/bin/pest --mutate --everything --bail --retry
+
+mutate-app:
+	php -d pcov.enabled=1 -d memory_limit=2G ./vendor/bin/pest --mutate --everything --retry --path=app/Application
+
+mutate-domain:
+	php -d pcov.enabled=1 -d memory_limit=2G ./vendor/bin/pest --mutate --everything --retry --path=app/Domain
+
+mutate-infra:
+	php -d pcov.enabled=1 -d memory_limit=2G ./vendor/bin/pest --mutate --everything --retry --path=app/Infrastructure
 
 ### General
 
