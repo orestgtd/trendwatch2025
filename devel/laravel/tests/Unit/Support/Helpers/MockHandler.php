@@ -5,6 +5,7 @@ namespace Tests\Unit\Support\Helpers;
 use App\Application\Reports\{
     GetActivePositions,
     GetExpirablePositions,
+    GetRealizedGains,
 };
 
 class MockHandler
@@ -24,6 +25,15 @@ class MockHandler
     {
         static::mock(
             GetExpirablePositions::class,
+            'handle',
+            $result
+        );
+    }
+
+    public static function handleRealizedGains(mixed $result): void
+    {
+        static::mock(
+            GetRealizedGains::class,
             'handle',
             $result
         );

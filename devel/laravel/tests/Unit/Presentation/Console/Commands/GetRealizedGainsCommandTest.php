@@ -7,6 +7,10 @@ use Tests\{
     TestCase,
 };
 
+use App\Foundation\{
+    Result,
+};
+
 pest()->extend(TestCase::class);
 
 it('lists realized gains', function() {
@@ -33,4 +37,21 @@ it('lists realized gains', function() {
         )
         ->expectsOutput('1 realized gains listed.')
         ->assertExitCode(0);
+});
+
+it('reports when no realized gains are found', function () {
+    givenRealizedGainsFoundInRepository([]);
+
+    $this->artisan('list:realized_gains')
+        ->expectsOutput('No realized gains found.')
+        ->doesntExpectOutput('0 realized gains listed.')
+        ->assertExitCode(0);
+});
+
+it('reports an error when realized gains cannot be listed', function () {
+    givenRealizedGainsHandles(Result::failure('Something went wrong'));
+
+    $this->artisan('list:realized_gains')
+        ->expectsOutput('Something went wrong')
+        ->assertExitCode(1);
 });

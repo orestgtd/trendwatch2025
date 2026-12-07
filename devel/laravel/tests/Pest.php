@@ -152,6 +152,11 @@ function givenPositionIsNotFoundInRepository(): void
     MockRepository::findPositionBySecurityNumber(null);
 }
 
+function givenRealizedGainsHandles(mixed $result): void
+{
+    MockHandler::handleRealizedGains($result);
+}
+
 function givenTradeIsNotFoundInRepository(): void
 {
     MockRepository::findTradeByTradeNumber(null);
