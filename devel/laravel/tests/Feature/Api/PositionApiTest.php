@@ -79,9 +79,11 @@ it(
             ])
             ->assertJsonPath('count', 1)
             ->assertJsonPath('data.0.security_number', '7653ZG')
+            ->assertJsonPath('data.0.symbol', 'SPX')
             ->assertJsonPath('data.0.position_type', 'LONG')
             ->assertJsonPath('data.0.quantity', '1')
             ->assertJsonPath('data.0.cost', 'USD 2110.01')
+            ->assertJsonPath('data.0.proceeds', 'USD 0.00')
             ->assertJsonPath('data.0.expiration_date', '2022-06-10');
     }
 );
