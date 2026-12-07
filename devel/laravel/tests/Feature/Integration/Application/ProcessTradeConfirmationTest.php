@@ -176,6 +176,7 @@ it('fails when inserting duplicate trade number', function() {
     $this->givenTradeData($trade2);
     $this->whenSubmittingTrades();
     $this->thenTheResponseFails(422, 'Duplicate trade number should fail: ' . $trade2['symbol']);
+    $this->response->assertJsonStructure(['error']);
 
     // THEN: verify database contains only the first trade
     $this->thenTheDatabaseContainsTrades([
@@ -470,5 +471,27 @@ it(
 
         // THEN: it is rejected
         $this->thenTheResponseFails();
+    }
+);
+
+it(
+    'returns the confirmation for an imported trade',
+    function () use ($spxCallOpen) {
+
+        // GIVEN: a valid trade
+        $this->givenTradeData($spxCallOpen);
+
+        // WHEN: the trade is submitted
+        $this->whenSubmittingTrades();
+
+        // THEN: the response confirms it
+        $this->thenTheResponseIsSuccessful();
+        $this->response
+            ->assertJsonPath('status', 'ok')
+            ->assertJsonPath('confirmation.trade_number', '001733')
+            ->assertJsonPath('confirmation.security_number', '7653ZG')
+            ->assertJsonPath('confirmation.symbol', 'SPX')
+            ->assertJsonPath('confirmation.description', "CALL-100 SPX'22 JN@4245")
+            ->assertJsonPath('confirmation.transaction_date', '2022-05-16');
     }
 );
