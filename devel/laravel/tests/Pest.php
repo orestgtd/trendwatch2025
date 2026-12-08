@@ -142,6 +142,11 @@ function givenExpirablePositionHandles(mixed $result): void
     MockHandler::handleExpirablePositions($result);
 }
 
+function givenExpirablePositionsHandlesAsOf(string $asOf, mixed $result): void
+{
+    MockHandler::handleExpirablePositionsAsOf($asOf, $result);
+}
+
 function givenPositionFoundInRepository(mixed $returnValue): void
 {
     MockRepository::findPositionBySecurityNumber($returnValue);

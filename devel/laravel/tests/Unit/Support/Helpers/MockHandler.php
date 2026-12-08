@@ -8,6 +8,8 @@ use App\Application\Reports\{
     GetRealizedGains,
 };
 
+use App\Foundation\Date;
+
 class MockHandler
 {
     use MockTrait;
@@ -27,6 +29,16 @@ class MockHandler
             GetExpirablePositions::class,
             'handle',
             $result
+        );
+    }
+
+    public static function handleExpirablePositionsAsOf(string $asOf, mixed $result): void
+    {
+        static::mockWith(
+            GetExpirablePositions::class,
+            'handle',
+            $result,
+            fn (Date $date) => $date->equalTo($asOf),
         );
     }
 

@@ -31,7 +31,7 @@ class GetExpirablePositionsCommand extends Command
      *
      * @var string
      */
-    protected $signature = 'list:expired';
+    protected $signature = 'list:expired {--as-of= : Date as of which positions are expirable (defaults to today)}';
 
     /**
      * The console command description.
@@ -56,8 +56,14 @@ class GetExpirablePositionsCommand extends Command
      */
     public function handle(): int
     {
+        $asOfOption = $this->option('as-of');
+
+        $asOf = is_null($asOfOption)
+            ? Date::today()
+            : Date::fromString($asOfOption);
+
         return $this->useCase
-            ->handle(Date::today())
+            ->handle($asOf)
             ->match(
                 onSuccess: fn (array $positions) => $this->onSuccess($positions),
                 onFailure: fn (string $error) => $this->onFailure($error)

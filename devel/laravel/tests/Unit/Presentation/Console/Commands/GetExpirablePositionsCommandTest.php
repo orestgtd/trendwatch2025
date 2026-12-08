@@ -87,3 +87,12 @@ it('reports an error when expirable positions fail to list', function () {
         ->expectsOutput('Something went wrong')
         ->assertExitCode(1);
 });
+
+it('passes the supplied as-of date to the use case', function () {
+    givenExpirablePositionsHandlesAsOf('2026-01-31', Result::success([]));
+
+    $this->artisan(
+        GetExpirablePositionsCommand::class,
+        ['--as-of' => '2026-01-31']
+    )->assertSuccessful();
+});
