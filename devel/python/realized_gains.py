@@ -1,7 +1,15 @@
 import requests
 from tabulate import tabulate
 
+GREEN = '\033[32m'
+RED = '\033[31m'
+RESET = '\033[0m'
+
 api_url = 'http://nginx/api/realized_gains'
+
+def coloured(amount):
+    colour = RED if amount.split()[-1].startswith('-') else GREEN
+    return f"{colour}{amount}{RESET}"
 
 response = requests.get(api_url)
 
@@ -9,7 +17,9 @@ print(f"Status: {response.status_code}")
 
 response.raise_for_status()
 
-realized_gains = response.json()['data']
+payload = response.json()
+realized_gains = payload['data']
+summary = payload['summary']
 
 if not realized_gains:
     print("No realized gains found.")
@@ -28,7 +38,12 @@ else:
             gain["unit_type"],
             gain["cost"],
             gain["proceeds"],
+            coloured(gain["gain_or_loss"]),
         ])
+
+    rows.append(
+        ["Total"] + [""] * 8 + [coloured(summary["total_gain_or_loss"])]
+    )
 
     print(
         tabulate(
@@ -43,6 +58,7 @@ else:
                 "Unit Type",
                 "Cost",
                 "Proceeds",
+                "Gain/Loss",
             ],
             tablefmt="grid",
         )
