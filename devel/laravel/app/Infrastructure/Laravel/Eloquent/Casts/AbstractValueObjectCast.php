@@ -30,12 +30,19 @@ abstract class AbstractValueObjectCast implements CastsAttributes
 
     public function set($model, string $key, $value, array $attributes): mixed
     {
+        // @pest-mutate-ignore
+        return match (true) {
+            $this->isStringableValueObject($value) => (string) $value,
+            default => $value,
+        };
+    }
+
+    /** @phpstan-assert-if-true \Stringable $value */
+    private function isStringableValueObject(mixed $value): bool
+    {
         $class = static::VALUE_OBJECT_CLASS;
 
         // @pest-mutate-ignore
-        return match (true) {
-            $value instanceof $class => (string) $value,
-            default => $value,
-        };
+        return $value instanceof $class && $value instanceof \Stringable;
     }
 }
