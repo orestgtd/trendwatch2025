@@ -7,6 +7,7 @@ use Tests\{
 };
 
 use App\Domain\{
+    Expiration\ExpirePosition,
     Expiration\Outcome\PositionExpired,
     Kernel\Values\ExpirationDate,
     RealizedGain\Outcome\NewRealizedGainCreated,
@@ -20,13 +21,13 @@ it('consumes all remaining quantity when position expires', function () {
     $expirationDate = Date::fromString('2026-01-15');
 
     // Given an expired long position with remaining quantity
-    $expirablePosition = ExpirablePositionBuilder::LongCall($expirationDate)
+    $record = ExpirablePositionBuilder::LongCall($expirationDate)
         ->withQuantity(5)
         ->withTotalCost('500.00')
         ->build();
 
     // When the position is expired
-    $outcome = $expirablePosition->expire();
+    $outcome = ExpirePosition::from($record);
 
     // Then the outcome should indicate position expired
     expect($outcome)->toBeInstanceOf(PositionExpired::class);

@@ -23,4 +23,15 @@ final class ExpirablePositionRecord
         public readonly CostAmount $totalCost,
         public readonly ProceedsAmount $totalProceeds,
     ) {}
+
+    public function toPositionRecord(): PositionRecord
+    {
+        return new PositionRecord(
+            $this->securityInfo,
+            $this->positionType,
+            $this->activeQuantity->toPositionQuantity(),
+            $this->totalCost,
+            $this->totalProceeds,
+        );
+    }
 }

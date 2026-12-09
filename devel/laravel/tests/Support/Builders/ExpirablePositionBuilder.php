@@ -8,7 +8,6 @@ use App\Domain\Confirmation\ValueObjects\{
 };
 
 use App\Domain\Position\{
-    Model\ExpirablePosition,
     Record\ExpirablePositionRecord,
     ValueObjects\ActivePositionQuantity,
 };
@@ -89,25 +88,23 @@ final class ExpirablePositionBuilder
         return $this;
     }
 
-    public function build(): ExpirablePosition
+    public function build(): ExpirablePositionRecord
     {
         $securityInfo = SecurityInfo::from(
-                $this->securityNumber,
-                $this->symbol,
-                $this->description,
-                $this->unitType,
-                ExpirationRule::expiresOn($this->expirationDate),
+            $this->securityNumber,
+            $this->symbol,
+            $this->description,
+            $this->unitType,
+            ExpirationRule::expiresOn($this->expirationDate),
         );
 
-        return ExpirablePosition::fromRecord(
-            new ExpirablePositionRecord (
-                $securityInfo,
-                $this->expirationDate,
-                $this->positionType,
-                $this->positionQuantity,
-                $this->totalCost,
-                $this->totalProceeds,
-            )
+        return new ExpirablePositionRecord(
+            $securityInfo,
+            $this->expirationDate,
+            $this->positionType,
+            $this->positionQuantity,
+            $this->totalCost,
+            $this->totalProceeds,
         );
     }
 }

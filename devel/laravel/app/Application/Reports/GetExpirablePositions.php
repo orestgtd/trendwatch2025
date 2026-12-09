@@ -9,7 +9,9 @@ use App\Application\{
 };
 
 use App\Domain\{
+    Position\Builders\BuildPositionFromRecord,
     Position\Model\Position,
+    Position\Record\ExpirablePositionRecord,
 };
 
 use App\Foundation\{
@@ -27,7 +29,11 @@ class GetExpirablePositions
     public function handle(Date $asOf): Result
     {
         return Result::success(
-            $this->query->asOf($asOf)
+            array_map(
+                fn (ExpirablePositionRecord $record) =>
+                    BuildPositionFromRecord::from($record->toPositionRecord()),
+                $this->query->asOf($asOf),
+            )
         );
     }
 }

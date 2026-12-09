@@ -11,6 +11,7 @@ use App\Application\{
 };
 
 use App\Domain\{
+    Expiration\ExpirePosition,
     Expiration\Outcome\PositionExpired,
 };
 
@@ -27,14 +28,14 @@ class ExpirePositions
 
     public function handle(Date $asOf): ExpirePositionsResult
     {
-        $positions = $this->query->asOf($asOf);
+        $records = $this->query->asOf($asOf);
 
-        foreach ($positions as $position) {
-            $this->tapExpiration($position->expire());
+        foreach ($records as $record) {
+            $this->tapExpiration(ExpirePosition::from($record));
         }
 
         return new ExpirePositionsResult(
-            expiredCount: count($positions)
+            expiredCount: count($records)
         );
     }
 

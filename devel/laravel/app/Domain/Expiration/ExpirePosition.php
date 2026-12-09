@@ -2,37 +2,22 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Position\Model;
+namespace App\Domain\Expiration;
 
 use App\Domain\{
     Expiration\Outcome\PositionExpired,
-    Kernel\Identifiers\SecurityNumber,
     Kernel\Values\RealizationDate,
+    Position\Model\ExpiredPosition,
     Position\Record\ExpirablePositionRecord,
     Position\ValueObjects\BaseQuantity,
     RealizedGain\Model\RealizedGainBasis,
     RealizedGain\ValueObjects\RealizationSource,
 };
 
-final class ExpirablePosition
+final class ExpirePosition
 {
-    private function __construct(
-        private readonly ExpirablePositionRecord $record,
-    ) {}
-
-    public static function fromRecord(ExpirablePositionRecord $record): self
+    public static function from(ExpirablePositionRecord $record): PositionExpired
     {
-        return new self($record);
-    }
-
-    public function getSecurityNumber(): SecurityNumber
-    {
-        return $this->record->securityInfo->securityNumber;
-    }
-
-    public function expire(): PositionExpired
-    {
-        $record = $this->record;
         $expirationDate = $record->expirationDate;
         $quantity = $record->activeQuantity->toPositionQuantity();
 
