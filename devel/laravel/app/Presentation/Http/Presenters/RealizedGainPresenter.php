@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Presentation\Http\Presenters;
 
 use App\Domain\{
+    Calculations\GainOrLoss,
     RealizedGain\Record\RealizedGainBasisRecord,
 };
 
@@ -24,6 +25,7 @@ final class RealizedGainPresenter
             'unit_type' => (string) $record->unitType,
             'cost' => (string) $record->cost,
             'proceeds' => (string) $record->proceeds,
+            'gain_or_loss' => (string) GainOrLoss::calculate($record->proceeds, $record->cost),
         ];
     }
 }

@@ -80,6 +80,7 @@ it('returns a list of realized gains', function () {
         ->assertJsonPath('data.0.unit_type', 'CONTRACTS')
         ->assertJsonPath('data.0.cost', 'USD 2110.01')
         ->assertJsonPath('data.0.proceeds', 'USD 2089.99')
+        ->assertJsonPath('data.0.gain_or_loss', 'USD -20.02')
         ->assertJsonPath('data.0.realization_source', 'TRADE 001734');
 });
 
