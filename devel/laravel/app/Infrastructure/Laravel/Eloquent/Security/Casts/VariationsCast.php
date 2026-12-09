@@ -13,7 +13,7 @@ use App\Domain\Security\ValueObjects\Variations\{
     VariationsInterface,
 };
 
-/** @implements CastsAttributes<VariationsInterface, string> */
+/** @implements CastsAttributes<VariationsInterface, VariationsInterface> */
 final class VariationsCast implements CastsAttributes
 {
     public function get($model, string $key, $value, array $attributes): VariationsInterface
@@ -22,7 +22,7 @@ final class VariationsCast implements CastsAttributes
     }
 
     /**
-     * @param VariationsInterface|string|null $value
+     * @param VariationsInterface $value
      * @return array<string, string|null>
      */
     public function set($model, string $key, $value, array $attributes): array
@@ -57,7 +57,7 @@ final class VariationsCast implements CastsAttributes
             $key =>
                 $descriptions === []
                 ? null
-                : json_encode($descriptions)
+                : json_encode($descriptions, JSON_THROW_ON_ERROR)
         ];
     }
 }
