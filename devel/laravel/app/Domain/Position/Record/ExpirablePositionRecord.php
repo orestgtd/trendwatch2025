@@ -19,7 +19,7 @@ final class ExpirablePositionRecord
         public readonly SecurityInfo $securityInfo,
         public readonly ExpirationDate $expirationDate,
         public readonly PositionType $positionType,
-        public readonly ActivePositionQuantity $positionQuantity,
+        public readonly ActivePositionQuantity $activeQuantity,
         public readonly CostAmount $totalCost,
         public readonly ProceedsAmount $totalProceeds,
     ) {}

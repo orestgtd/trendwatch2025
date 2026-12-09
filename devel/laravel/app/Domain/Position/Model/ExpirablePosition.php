@@ -34,7 +34,7 @@ final class ExpirablePosition
     {
         $record = $this->record;
         $expirationDate = $record->expirationDate;
-        $quantity = $record->positionQuantity->toPositionQuantity();
+        $quantity = $record->activeQuantity->toPositionQuantity();
 
         $realizedGainBasis = RealizedGainBasis::create(
             $record->securityInfo->securityNumber,
