@@ -33,3 +33,17 @@ it('on failure callback is skipped in success path', function() {
 
     expect($onFailureCalled)->toBeFalse();
 });
+
+it('on failure callback receives the error message', function() {
+
+    $receivedError = null;
+
+    $onFailureCallback = function(string $error) use (&$receivedError) {
+        $receivedError = $error;
+    };
+
+    Result::failure('failure message')
+        ->onFailure($onFailureCallback);
+
+    expect($receivedError)->toBe('failure message');
+});

@@ -127,15 +127,15 @@ class Result
     }
 
     /**
-     * Tap: perform a side-effect on the value if Result is failure.
+     * Tap: perform a side-effect on the error if Result is failure.
      *
-     * @param callable(T):void $fn
+     * @param callable(string):void $fn
      * @return self<T>
      */
     public function onFailure(callable $fn): self
     {
         if ($this->isFailure()) {
-            $fn($this->value);
+            $fn($this->error);
         }
 
         return $this;
