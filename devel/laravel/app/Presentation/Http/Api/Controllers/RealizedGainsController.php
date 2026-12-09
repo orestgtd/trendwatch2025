@@ -37,6 +37,7 @@ class RealizedGainsController
                     $records
                 ),
                 'count' => count($records),
+                'summary' => RealizedGainPresenter::summary($records),
             ]),
             onFailure: fn(string $error) => response()->json([
                 'error' => $error

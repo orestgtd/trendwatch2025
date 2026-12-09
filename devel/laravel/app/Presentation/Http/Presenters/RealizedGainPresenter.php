@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Presentation\Http\Presenters;
 
 use App\Domain\{
+    Calculations\AddGainOrLoss,
     Calculations\GainOrLoss,
     RealizedGain\Record\RealizedGainBasisRecord,
+    RealizedGain\ValueObjects\GainOrLossAmount,
 };
 
 final class RealizedGainPresenter
@@ -27,5 +29,24 @@ final class RealizedGainPresenter
             'proceeds' => (string) $record->proceeds,
             'gain_or_loss' => (string) GainOrLoss::calculate($record->proceeds, $record->cost),
         ];
+    }
+
+    /**
+     * @param RealizedGainBasisRecord[] $records
+     * @return array<string, string>
+     */
+    public static function summary(array $records): array
+    {
+        $total = array_reduce(
+            $records,
+            fn (GainOrLossAmount $total, RealizedGainBasisRecord $record) =>
+                AddGainOrLoss::calculate(
+                    $total,
+                    GainOrLoss::calculate($record->proceeds, $record->cost),
+                ),
+            GainOrLossAmount::zero(),
+        );
+
+        return ['total_gain_or_loss' => (string) $total];
     }
 }

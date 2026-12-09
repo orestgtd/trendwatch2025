@@ -31,6 +31,7 @@ it('returns an empty list when there are no realized gains', function () {
 
     $response
         ->assertStatus(200)
+        ->assertJsonPath('summary.total_gain_or_loss', 'USD 0.00')
         ->assertJsonStructure([
             'data' => [
                 '*' => [
@@ -90,6 +91,59 @@ it('returns a list of realized gains', function () use ($btoCall) {
         ->assertJsonPath('data.0.proceeds', 'USD 2489.99')
         ->assertJsonPath('data.0.gain_or_loss', 'USD 379.98')
         ->assertJsonPath('data.0.realization_source', 'TRADE 001734');
+});
+
+it('totals the gain or loss across realized gains', function () use ($btoCall) {
+
+    // GIVEN: two positions closed, one at a gain and one at a loss
+
+    $gainOpen = [
+        ...$btoCall,
+        'transaction_date' => '2022-05-16',
+        'unit_price' => '21',
+    ];
+
+    $gainClose = [
+        ...$gainOpen,
+        'trade_number' => '001734',
+        'transaction_date' => '2022-05-17',
+        'trade_action' => 'SELL',
+        'position_effect' => 'CLOSE',
+        'unit_price' => '25',
+    ];
+
+    $lossOpen = [
+        ...$btoCall,
+        'trade_number' => '001735',
+        'security_number' => '7653ZH',
+        'description' => "CALL-100 SPX'22 JN@4250",
+        'transaction_date' => '2022-05-16',
+        'unit_price' => '21',
+    ];
+
+    $lossClose = [
+        ...$lossOpen,
+        'trade_number' => '001736',
+        'transaction_date' => '2022-05-17',
+        'trade_action' => 'SELL',
+        'position_effect' => 'CLOSE',
+        'unit_price' => '19',
+    ];
+
+    foreach ([$gainOpen, $gainClose, $lossOpen, $lossClose] as $trade) {
+        $this->givenTradeData($trade);
+        $this->whenSubmittingTrades();
+        $this->thenTheResponseIsSuccessful();
+    }
+
+    // WHEN: realized gains are listed
+    $response = $this->get('/api/beta/realized_gains');
+
+    // THEN: the summary totals the gain and the loss
+    $response
+        ->assertStatus(200)
+        ->assertJsonPath('count', 2)
+        ->assertJsonPath('summary.total_gain_or_loss', 'USD 159.96');
 });
 
 it('reports an error when realized gains cannot be listed', function () {
