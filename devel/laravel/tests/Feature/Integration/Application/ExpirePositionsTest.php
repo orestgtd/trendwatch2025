@@ -90,6 +90,8 @@ it(
         $this->thenTheDatabaseContainsRealizedGains([
             [
                 'security_number' => '7653ZG',
+                'symbol' => 'SPX',
+                'description' => "CALL-100 SPX'26 JAN@4245",
                 'unit_type' => 'CONTRACTS',
                 'realization_source_type' => 'EXPIRATION',
                 'realization_source_reference' => '2026-01-15',
