@@ -30,6 +30,8 @@ else:
     for gain in realized_gains:
         rows.append([
             gain["security_number"],
+            gain["symbol"],
+            gain["description"],
             gain["realization_date"],
             gain["position_type"],
             gain["realization_source"],
@@ -42,7 +44,7 @@ else:
         ])
 
     rows.append(
-        ["Total"] + [""] * 8 + [coloured(summary["total_gain_or_loss"])]
+        ["Total"] + [""] * 10 + [coloured(summary["total_gain_or_loss"])]
     )
 
     print(
@@ -50,6 +52,8 @@ else:
             rows,
             headers=[
                 "Security",
+                "Symbol",
+                "Description",
                 "Realization Date",
                 "Position",
                 "Source",
