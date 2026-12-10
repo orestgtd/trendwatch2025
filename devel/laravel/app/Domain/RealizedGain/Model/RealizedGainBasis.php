@@ -6,6 +6,8 @@ namespace App\Domain\RealizedGain\Model;
 
 use App\Domain\Kernel\{
     Identifiers\SecurityNumber,
+    Identifiers\Symbol,
+    SecurityInfo\SecuritySnapshot,
     Values\PositionType,
     Values\RealizationDate,
     Values\UnitType,
@@ -17,17 +19,16 @@ use App\Domain\Confirmation\ValueObjects\{
     TradeQuantity,
 };
 
-use App\Domain\Position\{
-    ValueObjects\BaseQuantity,
-};
 use App\Domain\{
+    Position\ValueObjects\BaseQuantity,
     RealizedGain\ValueObjects\RealizationSource,
+    Security\ValueObjects\Description,
 };
 
 final class RealizedGainBasis
 {
     private function __construct(
-        private readonly SecurityNumber $securityNumber,
+        private readonly SecuritySnapshot $securitySnapshot,
         private readonly RealizationDate $realizationDate,
         private readonly PositionType $positionType,
         private readonly RealizationSource $realizationSource,
@@ -40,7 +41,7 @@ final class RealizedGainBasis
     }
 
     public static function create(
-        SecurityNumber $securityNumber,
+        SecuritySnapshot $securitySnapshot,
         RealizationDate $realizationDate,
         PositionType $positionType,
         RealizationSource $realizationSource,
@@ -51,7 +52,7 @@ final class RealizedGainBasis
         ProceedsAmount $proceeds,
     ): self {
         return new self(
-            $securityNumber,
+            $securitySnapshot,
             $realizationDate,
             $positionType,
             $realizationSource,
@@ -63,7 +64,9 @@ final class RealizedGainBasis
         );
     }
 
-    public function getSecurityNumber(): SecurityNumber { return $this->securityNumber; }
+    public function getSecurityNumber(): SecurityNumber { return $this->securitySnapshot->securityNumber; }
+    public function getSymbol(): Symbol { return $this->securitySnapshot->symbol; }
+    public function getDescription(): Description { return $this->securitySnapshot->description; }
     public function getRealizationDate(): RealizationDate { return $this->realizationDate; }
     public function getPositionType(): PositionType { return $this->positionType; }
     public function getRealizationSource(): RealizationSource { return $this->realizationSource; }

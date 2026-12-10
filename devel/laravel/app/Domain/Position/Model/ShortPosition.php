@@ -93,7 +93,7 @@ final class ShortPosition extends Position
         );
 
         $realizedGainBasis = RealizedGainBasis::create(
-            $confirmation->getSecurityNumber(),
+            $confirmation->securitySnapshot(),
             $realizationDate,
             PositionType::short(),
             RealizationSource::trade(

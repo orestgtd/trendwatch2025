@@ -1,28 +1,28 @@
 <?php
 
 namespace Tests\Support\Builders;
- 
-use App\Domain\Confirmation\ValueObjects\{
-    CostAmount,
-    ProceedsAmount,
-};
 
 use App\Domain\Kernel\{
     Identifiers\SecurityNumber,
+    Identifiers\Symbol,
     Identifiers\TradeNumber,
     Money\Currency,
     Money\MoneyAmount,
+    SecurityInfo\SecuritySnapshot,
     Values\PositionType,
     Values\RealizationDate,
     Values\UnitType,
 };
 
 use App\Domain\{
+    Confirmation\ValueObjects\CostAmount,
+    Confirmation\ValueObjects\ProceedsAmount,
     Confirmation\ValueObjects\TradeQuantity,
     Position\ValueObjects\BaseQuantity,
     RealizedGain\Model\RealizedGainBasis,
     RealizedGain\Record\RealizedGainBasisRecord,
     RealizedGain\ValueObjects\RealizationSource,
+    Security\ValueObjects\Description,
 };
 
 use App\Foundation\{
@@ -33,6 +33,8 @@ final class RealizedGainBasisBuilder
 {
     private function __construct(
         private SecurityNumber $securityNumber,
+        private Symbol $symbol,
+        private Description $description,
         private RealizationDate $realizationDate,
         private PositionType $positionType,
         private RealizationSource $realizationSource,
@@ -47,6 +49,8 @@ final class RealizedGainBasisBuilder
     {
         return new self(
             SecurityNumber::fromString('MSFT'),
+            Symbol::fromString('MSFT'),
+            Description::fromString('MisFits'),
             RealizationDate::from(Date::fromString('2026-01-31')),
             PositionType::long(),
             RealizationSource::trade(TradeNumber::fromString('T0001')),
@@ -91,7 +95,11 @@ final class RealizedGainBasisBuilder
     public function build(): RealizedGainBasis
     {
         return RealizedGainBasis::create(
-            $this->securityNumber,
+            SecuritySnapshot::from(
+                $this->securityNumber,
+                $this->symbol,
+                $this->description
+            ),
             $this->realizationDate,
             $this->positionType,
             $this->realizationSource,
@@ -107,6 +115,8 @@ final class RealizedGainBasisBuilder
     {
         return new RealizedGainBasisRecord(
             $this->securityNumber,
+            $this->symbol,
+            $this->description,
             $this->realizationDate,
             $this->positionType,
             $this->realizationSource,

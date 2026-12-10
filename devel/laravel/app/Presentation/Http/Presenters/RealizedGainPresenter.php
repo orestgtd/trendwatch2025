@@ -19,6 +19,8 @@ final class RealizedGainPresenter
     ): array {
         return [
             'security_number' => (string) $record->securityNumber,
+            'symbol' => (string) $record->symbol,
+            'description' => (string) $record->description,
             'realization_date' => (string) $record->realizationDate,
             'position_type' => (string) $record->positionType,
             'realization_source' => (string) $record->realizationSource,

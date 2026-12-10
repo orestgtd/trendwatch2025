@@ -27,6 +27,7 @@ use App\Domain\Kernel\{
     Identifiers\Symbol,
     Identifiers\TradeNumber,
     SecurityInfo\SecurityInfo,
+    SecurityInfo\SecuritySnapshot,
     Values\TransactionDate,
     Values\UnitType,
 };
@@ -86,6 +87,15 @@ final readonly class Confirmation
     public function getUnitPrice(): UnitPrice { return $this->unitPrice; }
     public function getUnitType(): UnitType { return $this->securityInfo->unitType; }
     public function getUsTax(): UsTax { return $this->usTax; }
+
+    public function securitySnapshot(): SecuritySnapshot
+    {
+        return SecuritySnapshot::from(
+            $this->getSecurityNumber(),
+            $this->getSymbol(),
+            $this->getDescription(),
+        );
+    }
  
     public function netCost(): CostAmount
     {

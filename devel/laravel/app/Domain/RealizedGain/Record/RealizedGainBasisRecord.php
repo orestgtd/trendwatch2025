@@ -12,23 +12,24 @@ use App\Domain\Confirmation\{
 
 use App\Domain\Kernel\{
     Identifiers\SecurityNumber,
+    Identifiers\Symbol,
     Values\PositionType,
     Values\RealizationDate,
     Values\UnitType,
 };
 
-use App\Domain\Position\{
-    ValueObjects\BaseQuantity,
-};
-
-use App\Domain\RealizedGain\{
-    ValueObjects\RealizationSource,
+use App\Domain\{
+    Position\ValueObjects\BaseQuantity,
+    RealizedGain\ValueObjects\RealizationSource,
+    Security\ValueObjects\Description,
 };
 
 final class RealizedGainBasisRecord
 {
     public function __construct(
         public readonly SecurityNumber $securityNumber,
+        public readonly Symbol $symbol,
+        public readonly Description $description,
         public readonly RealizationDate $realizationDate,
         public readonly PositionType $positionType,
         public readonly RealizationSource $realizationSource,

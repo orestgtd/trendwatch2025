@@ -117,7 +117,7 @@ final class LongPosition extends Position
         );
 
         $realizedGainBasis = RealizedGainBasis::create(
-            $confirmation->getSecurityNumber(),
+            $confirmation->securitySnapshot(),
             $realizationDate,
             PositionType::long(),
             RealizationSource::trade(

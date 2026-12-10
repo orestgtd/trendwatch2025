@@ -6,6 +6,7 @@ namespace App\Domain\Expiration;
 
 use App\Domain\{
     Expiration\Outcome\PositionExpired,
+    Kernel\SecurityInfo\SecuritySnapshot,
     Kernel\Values\RealizationDate,
     Position\Model\ExpiredPosition,
     Position\Record\ExpirablePositionRecord,
@@ -22,7 +23,7 @@ final class ExpirePosition
         $quantity = $record->activeQuantity->toPositionQuantity();
 
         $realizedGainBasis = RealizedGainBasis::create(
-            $record->securityInfo->securityNumber,
+            self::snapshot($record),
             RealizationDate::fromExpirationDate($expirationDate),
             $record->positionType,
             RealizationSource::expiration($expirationDate),
@@ -36,6 +37,16 @@ final class ExpirePosition
         return PositionExpired::create(
             ExpiredPosition::from($record),
             $realizedGainBasis
+        );
+    }
+
+    /** There is no confirmation slip on expiry: use the description first seen for this security. */
+    private static function snapshot(ExpirablePositionRecord $record): SecuritySnapshot
+    {
+        return SecuritySnapshot::from(
+            $record->securityInfo->securityNumber,
+            $record->securityInfo->symbol,
+            $record->securityInfo->canonicalDescription
         );
     }
 }

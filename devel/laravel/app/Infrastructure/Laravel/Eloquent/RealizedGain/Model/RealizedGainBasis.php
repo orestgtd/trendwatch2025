@@ -4,28 +4,21 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Laravel\Eloquent\RealizedGain\Model;
 
-use App\Domain\Confirmation\ValueObjects\{
-    CostAmount,
-    ProceedsAmount,
-};
-
-use App\Domain\Confirmation\{
-    ValueObjects\TradeQuantity,
+use App\Domain\{
+    Confirmation\ValueObjects\TradeQuantity,
+    Confirmation\ValueObjects\CostAmount,
+    Confirmation\ValueObjects\ProceedsAmount,
+    Position\ValueObjects\BaseQuantity,
+    RealizedGain\ValueObjects\RealizationSource,
+    Security\ValueObjects\Description,
 };
 
 use App\Domain\Kernel\{
     Identifiers\SecurityNumber,
+    Identifiers\Symbol,
     Values\PositionType,
     Values\RealizationDate,
     Values\UnitType,
-};
-
-use App\Domain\Position\{
-    ValueObjects\BaseQuantity,
-};
-
-use App\Domain\RealizedGain\{
-    ValueObjects\RealizationSource,
 };
 
 use App\Infrastructure\Laravel\Eloquent\{
@@ -36,7 +29,9 @@ use App\Infrastructure\Laravel\Eloquent\{
     RealizedGain\Casts\BaseQuantityCast,
     RealizedGain\Casts\RealizationDateCast,
     RealizedGain\Casts\RealizationSourceCast,
+    Security\Casts\DescriptionCast,
     Security\Casts\SecurityNumberCast,
+    Security\Casts\SymbolCast,
     Trade\Casts\TradeQuantityCast,
 };
 
@@ -44,6 +39,8 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * @property SecurityNumber $security_number
+ * @property Symbol $symbol
+ * @property Description $description
  * @property RealizationDate $realization_date
  * @property PositionType $position_type
  * @property RealizationSource $realization_source
@@ -61,6 +58,8 @@ class RealizedGainBasis extends Model
     // @pest-mutate-ignore
     protected $casts = [
         'security_number' => SecurityNumberCast::class,
+        'symbol' => SymbolCast::class,
+        'description' => DescriptionCast::class,
         'realization_date' => RealizationDateCast::class,
         'position_type' => PositionTypeCast::class,
         'realization_source' => RealizationSourceCast::class,
