@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Expiration;
 
 use App\Domain\{
+    Confirmation\ValueObjects\CostAmount,
+    Confirmation\ValueObjects\ProceedsAmount,
     Expiration\Outcome\PositionExpired,
     Kernel\SecurityInfo\SecuritySnapshot,
     Kernel\Values\RealizationDate,
@@ -30,8 +32,8 @@ final class ExpirePosition
             BaseQuantity::fromPositionQuantity($quantity),
             $quantity->toTradeQuantity(),
             $record->securityInfo->unitType,
-            $record->totalCost,
-            $record->totalProceeds,
+            self::realizedCost($record),
+            self::realizedProceeds($record),
         );
 
         return PositionExpired::create(
@@ -47,6 +49,28 @@ final class ExpirePosition
             $record->securityInfo->securityNumber,
             $record->securityInfo->symbol,
             $record->securityInfo->canonicalDescription
+        );
+    }
+
+    /** A long's remaining cost is realized against no proceeds. */
+    private static function realizedCost(ExpirablePositionRecord $record): CostAmount
+    {
+        $remaining = $record->remainingBasis;
+
+        return $record->positionType->delegate(
+            onLong: fn () => CostAmount::create($remaining->getAmount(), $remaining->getCurrency()),
+            onShort: fn () => CostAmount::zero($remaining->getCurrency()),
+        );
+    }
+
+    /** A short's remaining proceeds are realized at no cost. */
+    private static function realizedProceeds(ExpirablePositionRecord $record): ProceedsAmount
+    {
+        $remaining = $record->remainingBasis;
+
+        return $record->positionType->delegate(
+            onLong: fn () => ProceedsAmount::zero($remaining->getCurrency()),
+            onShort: fn () => ProceedsAmount::create($remaining->getAmount(), $remaining->getCurrency()),
         );
     }
 }

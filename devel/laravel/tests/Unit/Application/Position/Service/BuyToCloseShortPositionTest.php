@@ -86,6 +86,7 @@ it('triggers realized gain when close effect', function() {
         PositionRecordBuilder::YYZShort()
             ->withQuantity(100)
             ->withTotalProceeds('1000.00')
+            ->withTotalCost('300.00')
             ->build()
     );
 
@@ -134,7 +135,7 @@ it('triggers realized gain when close effect', function() {
     $proceeds = $realizedGainBasis->getProceeds();
     expect($proceeds)->toBeMonetary(
         ProceedsAmount::class,
-        '1000.00', 'USD',
+        '250.00', 'USD',   // 1000.00 × 25 ÷ 100
     );
 });
 

@@ -7,6 +7,7 @@ namespace App\Domain\Position\Model\Basis;
 use App\Domain\{
     Calculations\AddCost,
     Calculations\AddProceeds,
+    Calculations\RealizedProceeds,
     Confirmation\ValueObjects\CostAmount,
     Confirmation\ValueObjects\ProceedsAmount,
     Confirmation\ValueObjects\TradeQuantity,
@@ -55,8 +56,14 @@ final class ProceedsBase implements PositionBasis
         return $instance;
     }
 
-    public function addShortCover(TradeQuantity $change, CostAmount $tradeCost): self
+    public function addShortCover(TradeQuantity $change, CostAmount $tradeCost): ProceedsAmount
     {
+        $realizedProceeds = RealizedProceeds::calculate(
+            $this->remainingProceeds,
+            $change,
+            $this->baseQuantity
+        );
+
         $this->remainingProceeds = $this->remainingProceeds
             ->afterClosing(
                 $change,
@@ -70,7 +77,7 @@ final class ProceedsBase implements PositionBasis
 
         $this->totalCost = AddCost::calculate($this->totalCost, $tradeCost);
 
-        return $this;
+        return $realizedProceeds;
     }
 
     public function addShortSale(TradeQuantity $tradeQuantity, ProceedsAmount $tradeProceeds): self

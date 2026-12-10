@@ -89,9 +89,11 @@ final class ShortPosition extends Position
         );
         $tradeQuantity = $confirmation->getTradeQuantity();
         $baseQuantity = $this->getBaseQuantity();
+        $netCost = $confirmation->netCost();
 
-        $this->proceedsBase->addShortCover(
-            $tradeQuantity, $confirmation->netCost()
+        $realizedProceeds = $this->proceedsBase->addShortCover(
+            $tradeQuantity,
+            $netCost
         );
 
         $realizedGainBasis = RealizedGainBasis::create(
@@ -104,8 +106,8 @@ final class ShortPosition extends Position
             $baseQuantity,
             $tradeQuantity,
             $this->getUnitType(),
-            $this->getTotalCost(),
-            $this->getTotalProceeds()
+            $netCost,
+            $realizedProceeds,
         );
 
         return Result::success(

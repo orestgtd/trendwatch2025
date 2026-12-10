@@ -92,6 +92,7 @@ it('triggers realized gain when close effect', function () {
         PositionRecordBuilder::YYZ()
             ->withQuantity(100)
             ->withTotalCost('1000.00')
+            ->withTotalProceeds('500.00')
             ->build()
     );
 
@@ -135,7 +136,7 @@ it('triggers realized gain when close effect', function () {
     $cost = $realizedGainBasis->getCost();
     expect($cost)->toBeMonetary(
         CostAmount::class,
-        '1000.00', 'USD',
+        '250.00', 'USD',   // 1000.00 × 25 ÷ 100
     );
 
     /* And realized gain shoud have correct proceeds */

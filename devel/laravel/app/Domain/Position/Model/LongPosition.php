@@ -112,10 +112,11 @@ final class LongPosition extends Position
         );
         $tradeQuantity = $confirmation->getTradeQuantity();
         $baseQuantity = $this->getBaseQuantity();
+        $netProceeds = $confirmation->netProceeds();
 
-        $this->costBase->addSale(
+        $realizedCost = $this->costBase->addSale(
             $tradeQuantity,
-            $confirmation->netProceeds()
+            $netProceeds
         );
 
         $realizedGainBasis = RealizedGainBasis::create(
@@ -128,8 +129,8 @@ final class LongPosition extends Position
             $baseQuantity,
             $tradeQuantity,
             $this->getUnitType(),
-            $this->getTotalCost(),
-            $this->getTotalProceeds(),
+            $realizedCost,
+            $netProceeds,
         );
 
         return Result::success(new DecreasedHolding(

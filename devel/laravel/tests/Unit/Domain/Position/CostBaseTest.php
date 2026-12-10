@@ -71,3 +71,17 @@ it('has no remaining cost once expired', function () {
     expect($basis->getRemainingCost())
         ->toBeMonetary(RemainingCostAmount::class, '0.00', 'USD');
 });
+
+it('realizes its share of the remaining cost on a sale', function () {
+    $basis = CostBase::create(
+        BaseQuantity::fromInt(100),
+        CostAmount::tryFrom('1000.00')->getValue(),
+    );
+
+    $realizedCost = $basis->addSale(
+        TradeQuantity::fromInt(25),
+        ProceedsAmount::tryFrom('1494.00')->getValue(),
+    );
+
+    expect($realizedCost)->toBeMonetary(CostAmount::class, '250.00', 'USD');
+});

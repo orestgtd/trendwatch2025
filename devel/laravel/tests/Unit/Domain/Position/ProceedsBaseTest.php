@@ -71,3 +71,17 @@ it('has no remaining proceeds once expired', function () {
     expect($basis->getRemainingProceeds())
         ->toBeMonetary(RemainingProceedsAmount::class, '0.00', 'USD');
 });
+
+it('realizes its share of the remaining proceeds on a short cover', function () {
+    $basis = ProceedsBase::create(
+        BaseQuantity::fromInt(100),
+        ProceedsAmount::tryFrom('1000.00')->getValue(),
+    );
+
+    $realizedProceeds = $basis->addShortCover(
+        TradeQuantity::fromInt(25),
+        CostAmount::tryFrom('506.00')->getValue(),
+    );
+
+    expect($realizedProceeds)->toBeMonetary(ProceedsAmount::class, '250.00', 'USD');
+});

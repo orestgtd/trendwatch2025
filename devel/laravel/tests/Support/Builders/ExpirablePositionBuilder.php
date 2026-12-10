@@ -42,6 +42,7 @@ final class ExpirablePositionBuilder
         private CostAmount $totalCost,
         private ProceedsAmount $totalProceeds,
         private ExpirationDate $expirationDate,
+        private ?Money $remainingBasis = null,
     ) {}
 
     public static function LongCall(Date $expirationDate): self
@@ -51,6 +52,21 @@ final class ExpirablePositionBuilder
             Symbol::fromString('YYZ'),
             Description::fromString('Security Under Pressure'),
             PositionType::long(),
+            ActivePositionQuantity::fromInt(1),
+            UnitType::contracts(),
+            CostAmount::zero(Currency::default()),
+            ProceedsAmount::zero(Currency::default()),
+            ExpirationDate::from($expirationDate),
+        );
+    }
+
+    public static function ShortCall(Date $expirationDate): self
+    {
+        return new self(
+            SecurityNumber::fromString('2112'),
+            Symbol::fromString('YYZ'),
+            Description::fromString('Security Under Pressure'),
+            PositionType::short(),
             ActivePositionQuantity::fromInt(1),
             UnitType::contracts(),
             CostAmount::zero(Currency::default()),
@@ -89,6 +105,15 @@ final class ExpirablePositionBuilder
         return $this;
     }
 
+    public function withRemainingBasis(string $value): self
+    {
+        $this->remainingBasis = Money::create(
+            MoneyAmount::fromString($value),
+            Currency::default()
+        );
+        return $this;
+    }
+
     public function build(): ExpirablePositionRecord
     {
         $securityInfo = SecurityInfo::from(
@@ -106,7 +131,7 @@ final class ExpirablePositionBuilder
             $this->positionQuantity,
             $this->totalCost,
             $this->totalProceeds,
-            $this->wholeBasis(),
+            $this->remainingBasis ?? $this->wholeBasis(),
         );
     }
 

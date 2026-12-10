@@ -7,6 +7,7 @@ namespace App\Domain\Position\Model\Basis;
 use App\Domain\{
     Calculations\AddCost,
     Calculations\AddProceeds,
+    Calculations\RealizedCost,
     Confirmation\ValueObjects\CostAmount,
     Confirmation\ValueObjects\ProceedsAmount,
     Confirmation\ValueObjects\TradeQuantity,
@@ -69,8 +70,14 @@ final class CostBase implements PositionBasis
         return $this;
     }
 
-    public function addSale(TradeQuantity $tradeQuantity, ProceedsAmount $tradeProceeds): self
+    public function addSale(TradeQuantity $tradeQuantity, ProceedsAmount $tradeProceeds): CostAmount
     {
+        $realizedCost = RealizedCost::calculate(
+            $this->remainingCost,
+            $tradeQuantity,
+            $this->baseQuantity
+        );
+
         $this->remainingCost = $this->remainingCost
             ->afterClosing(
                 $tradeQuantity,
@@ -84,7 +91,7 @@ final class CostBase implements PositionBasis
 
         $this->totalProceeds = AddProceeds::calculate($this->totalProceeds, $tradeProceeds);
 
-        return $this;
+        return $realizedCost;
     }
 
     public function expire(): self
