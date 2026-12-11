@@ -11,6 +11,7 @@ use App\Domain\{
     Confirmation\ValueObjects\ProceedsAmount,
     Confirmation\ValueObjects\TradeQuantity,
     Position\ValueObjects\BaseQuantity,
+    Position\ValueObjects\RemainingProceedsAmount,
 };
 
 final class ProceedsBase implements PositionBasis
@@ -18,6 +19,7 @@ final class ProceedsBase implements PositionBasis
     private BaseQuantity $baseQuantity;
     private CostAmount $totalCost;
     private ProceedsAmount $totalProceeds;
+    private RemainingProceedsAmount $remainingProceeds;
 
     public function __construct(
         BaseQuantity $baseQuantity,
@@ -26,6 +28,10 @@ final class ProceedsBase implements PositionBasis
         $this->baseQuantity = $baseQuantity;
         $this->totalProceeds = $totalProceeds;
         $this->totalCost = CostAmount::zero();
+        $this->remainingProceeds = RemainingProceedsAmount::create(
+            $totalProceeds->getAmount(),
+            $totalProceeds->getCurrency()
+        );
     }
 
     public static function create(
@@ -40,14 +46,22 @@ final class ProceedsBase implements PositionBasis
         BaseQuantity $baseQuantity,
         ProceedsAmount $totalProceeds,
         CostAmount $totalCost,
+        RemainingProceedsAmount $remainingProceeds,
     ): self {
         $instance = new self($baseQuantity, $totalProceeds);
         $instance->totalCost = $totalCost;
+        $instance->remainingProceeds = $remainingProceeds;
         return $instance;
     }
 
     public function addShortCover(TradeQuantity $change, CostAmount $tradeCost): self
     {
+        $this->remainingProceeds = $this->remainingProceeds
+            ->afterClosing(
+                $change,
+                $this->baseQuantity
+            );
+
         $this->baseQuantity = BaseQuantity::fromInt(
             $this->baseQuantity->value()
             - $change->value()
@@ -66,6 +80,7 @@ final class ProceedsBase implements PositionBasis
         );
 
         $this->totalProceeds = AddProceeds::calculate($this->totalProceeds, $tradeProceeds);
+        $this->remainingProceeds = $this->remainingProceeds->afterOpening($tradeProceeds);
 
         return $this;
     }
@@ -73,6 +88,7 @@ final class ProceedsBase implements PositionBasis
     public function expire(): self
     {
         $this->baseQuantity = BaseQuantity::zero();
+        $this->remainingProceeds = RemainingProceedsAmount::zero();
 
         return $this;
     }
@@ -80,4 +96,5 @@ final class ProceedsBase implements PositionBasis
     public function getQuantity(): BaseQuantity { return $this->baseQuantity; }
     public function getTotalCost(): CostAmount { return $this->totalCost; }
     public function getTotalProceeds(): ProceedsAmount { return $this->totalProceeds; }
+    public function getRemainingProceeds(): RemainingProceedsAmount { return $this->remainingProceeds; }
 }
