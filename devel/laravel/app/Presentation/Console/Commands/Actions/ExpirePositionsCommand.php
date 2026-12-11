@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Presentation\Console\Commands\Actions;
 
 use App\Application\{
-    Procedures\Expiration\ExpirePositions,
+    Procedures\Expiration\RetireExpirablePositions,
 };
 
 use App\Foundation\Date;
@@ -29,7 +29,7 @@ class ExpirePositionsCommand extends Command
     protected $description = 'Expire positions which are past their expiration date';
 
     public function __construct(
-        private readonly ExpirePositions $useCase,
+        private readonly RetireExpirablePositions $useCase,
     ) {
         parent::__construct();
     }
@@ -42,9 +42,9 @@ class ExpirePositionsCommand extends Command
         $asOf = Date::fromString($this->option('as-of'));
 
         $result = $this->useCase->handle($asOf);
-        $expiredCount = $result->expiredCount();
+        $retiredCount = $result->retiredCount();
 
-        $this->info("Expired {$expiredCount} positions.");
+        $this->info("Expired {$retiredCount} positions.");
 
         return Command::SUCCESS;
     }

@@ -21,28 +21,28 @@ use App\Foundation\{
     Date,
 };
 
-class ExpirePositions
+class RetireExpirablePositions
 {
     public function __construct(
         private readonly GetExpirablePositionsQuery $query,
         private readonly EventManager $eventManager,
     ) {}
 
-    public function handle(Date $asOf): ExpirePositionsResult
+    public function handle(Date $asOf): RetireExpirablePositionsResult
     {
         $count = Collection::from(
             $this->query->asOf($asOf)
         )->map(fn (ExpirablePositionRecord $record) => ExpirablePosition::from($record))
         ->map(fn (ExpirablePosition $expirable) => $expirable->retire())
-        ->each(fn (RetiredHolding $outcome) => $this->tapExpiration($outcome))
+        ->each(fn (RetiredHolding $outcome) => $this->tapRetirement($outcome))
         ->count();
 
-        return new ExpirePositionsResult(
-            expiredCount: $count
+        return new RetireExpirablePositionsResult(
+            retiredCount: $count
         );
     }
 
-    private function tapExpiration(RetiredHolding $outcome): void
+    private function tapRetirement(RetiredHolding $outcome): void
     {
         $this->eventManager->record(
             new PositionRetired($outcome)

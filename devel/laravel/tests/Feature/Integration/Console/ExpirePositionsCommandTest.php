@@ -5,8 +5,8 @@ namespace Tests\Feature\Integration\Console;
 use Mockery;
 
 use App\Application\{
-    Procedures\Expiration\ExpirePositions,
-    Procedures\Expiration\ExpirePositionsResult,
+    Procedures\Expiration\RetireExpirablePositions,
+    Procedures\Expiration\RetireExpirablePositionsResult,
 };
 
 use App\Foundation\{
@@ -16,7 +16,7 @@ use App\Foundation\{
 it(
     'invokes the use case with the supplied as of date',
     function() {
-        $useCase = Mockery::mock(ExpirePositions::class);
+        $useCase = Mockery::mock(RetireExpirablePositions::class);
 
         $useCase
             ->shouldReceive('handle')
@@ -25,11 +25,11 @@ it(
                 fn (Date $date) => $date->equalTo('2026-01-31')
             ))
             ->andReturn(
-                new ExpirePositionsResult(3)
+                new RetireExpirablePositionsResult(3)
             );
 
         $this->app->instance(
-            ExpirePositions::class,
+            RetireExpirablePositions::class,
             $useCase
         );
 

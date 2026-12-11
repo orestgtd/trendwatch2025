@@ -9,14 +9,16 @@ use Illuminate\Http\{
     Request,
 };
 
-use App\Application\Procedures\Expiration\ExpirePositions;
+use App\Application\{
+    Procedures\Expiration\RetireExpirablePositions,
+};
 
 use App\Foundation\Date;
 
 class ExpirePositionsController
 {
     public function __construct(
-        private readonly ExpirePositions $usecase,
+        private readonly RetireExpirablePositions $usecase,
     ) {}
 
     public function store(Request $request): JsonResponse
@@ -27,7 +29,7 @@ class ExpirePositionsController
 
         return response()->json([
             'data' => [
-                'expired_count' => $result->expiredCount(),
+                'expired_count' => $result->retiredCount(),
             ],
         ]);
     }
