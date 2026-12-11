@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Laravel\BrickMoney;
 
-use Brick\Money\Money as Brick;
+use Brick\{
+    Math\RoundingMode,
+    Money\Money as Brick,
+};
 
 use App\Domain\Kernel\Money\{
     Currency,
@@ -42,6 +45,15 @@ final class BrickMoneyCalculator implements MoneyCalculator
 
         return $this->fromBrick(
             $brick1->minus($brick2)
+        );
+    }
+
+    public function divide(Monetary $money, int $divisor): Money
+    {
+        $brick = $this->makeBrick($money);
+
+        return $this->fromBrick(
+            $brick->dividedBy($divisor, RoundingMode::HALF_UP)
         );
     }
 
