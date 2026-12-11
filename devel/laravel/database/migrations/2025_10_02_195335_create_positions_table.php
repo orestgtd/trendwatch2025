@@ -23,8 +23,8 @@ return new class extends Migration
             $table->string('total_cost_currency');
             $table->string('total_proceeds_amount');
             $table->string('total_proceeds_currency');
-            $table->string('remaining_basis_amount')->default('0.00');
-            $table->string('remaining_basis_currency')->default('USD');
+            $table->string('remaining_basis_amount');
+            $table->string('remaining_basis_currency');
             $table->date('expiration_date')->nullable();
             $table->timestamps();
         });

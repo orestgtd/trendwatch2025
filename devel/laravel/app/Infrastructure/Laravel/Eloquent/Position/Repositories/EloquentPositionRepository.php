@@ -12,6 +12,7 @@ use App\Domain\{
     Confirmation\ValueObjects\CostAmount,
     Confirmation\ValueObjects\ProceedsAmount,
     Kernel\Identifiers\SecurityNumber,
+    Kernel\Money\Money,
     Kernel\SecurityInfo\SecurityInfo,
     Kernel\Values\ExpirationDate,
     Position\Model\Position,
@@ -119,21 +120,24 @@ class EloquentPositionRepository implements PositionRepositoryContract
         SecurityNumber $securityNumber,
         PositionQuantity $quantity,
         CostAmount $totalCost,
-        ProceedsAmount $totalProceeds): void
+        ProceedsAmount $totalProceeds,
+        Money $remainingBasis): void
     {
         EloquentPosition::where('security_number', $securityNumber)->first()
             ->update([
                 'position_quantity' => $quantity,
                 'total_cost' => $totalCost,
                 'total_proceeds' => $totalProceeds,
+                'remaining_basis' => $remainingBasis,
             ]);
     }
 
-    public function updateQuantity(SecurityNumber $securityNumber, PositionQuantity $quantity): void
+    public function expireHolding(SecurityNumber $securityNumber): void
     {
         EloquentPosition::where('security_number', $securityNumber)->first()
             ->update([
-                'position_quantity' => $quantity,
+                'position_quantity' => PositionQuantity::zero(),
+                'remaining_basis' => Money::zero(),
             ]);
     }
 
@@ -149,6 +153,7 @@ class EloquentPositionRepository implements PositionRepositoryContract
         $eloquent->unit_type = $position->getUnitType();
         $eloquent->total_cost = $position->getTotalCost();
         $eloquent->total_proceeds = $position->getTotalProceeds();
+        $eloquent->remaining_basis = $position->getRemainingBasis();
         $eloquent->expiration_date = $position->matchExpiration(
             onExpiresOn: fn (ExpirationDate $date) => Maybe::some($date),
             onNeverExpires: fn () => Maybe::none(),

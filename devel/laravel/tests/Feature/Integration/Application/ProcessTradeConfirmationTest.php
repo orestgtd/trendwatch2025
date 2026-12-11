@@ -335,6 +335,8 @@ it('accumulates proceeds when partially selling a long position', function() {
             'total_cost_currency' => 'USD',
             'total_proceeds_amount' => '469.99',  // 40 * 12.00 - 9.99 - 0.02
             'total_proceeds_currency' => 'USD',
+            'remaining_basis_amount' => '606.01', // 1010.01 - 1010.01 × 40 ÷ 100 (404.00)
+            'remaining_basis_currency' => 'USD',
         ],
     ]);
 });
@@ -392,8 +394,10 @@ it('accumulates proceeds when adding to a short position', function() {
         [
             'security_number' => '151447',
             'position_quantity' => 150,
-            'total_proceeds_amount' => '1579.98', // 989.99 + 589.99
+            'total_proceeds_amount' => '1579.98',  // 989.99 + 589.99
             'total_proceeds_currency' => 'USD',
+            'remaining_basis_amount' => '1579.98', // 989.99 + 589.99
+            'remaining_basis_currency' => 'USD',
         ],
     ]);
 });

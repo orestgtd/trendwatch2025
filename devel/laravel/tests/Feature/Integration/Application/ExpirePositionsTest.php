@@ -58,6 +58,8 @@ it(
                 'symbol' => 'SPX',
                 'position_quantity' => 0,
                 'unit_type' => 'CONTRACTS',
+                'remaining_basis_amount' => '0.00',
+                'remaining_basis_currency' => 'USD',
             ],
         ]);
 

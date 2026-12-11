@@ -64,6 +64,7 @@ final class ApplyTradeToPosition
             $position->getPositionQuantity(),
             $position->getTotalCost(),
             $position->getTotalProceeds(),
+            $position->getRemainingBasis(),
         );
     }
 

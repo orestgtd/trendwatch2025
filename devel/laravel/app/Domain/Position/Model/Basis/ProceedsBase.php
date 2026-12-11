@@ -10,6 +10,7 @@ use App\Domain\{
     Confirmation\ValueObjects\CostAmount,
     Confirmation\ValueObjects\ProceedsAmount,
     Confirmation\ValueObjects\TradeQuantity,
+    Kernel\Money\Money,
     Position\ValueObjects\BaseQuantity,
     Position\ValueObjects\RemainingProceedsAmount,
 };
@@ -97,4 +98,12 @@ final class ProceedsBase implements PositionBasis
     public function getTotalCost(): CostAmount { return $this->totalCost; }
     public function getTotalProceeds(): ProceedsAmount { return $this->totalProceeds; }
     public function getRemainingProceeds(): RemainingProceedsAmount { return $this->remainingProceeds; }
+
+    public function getRemainingBasis(): Money
+    {
+        return Money::create(
+            $this->remainingProceeds->getAmount(),
+            $this->remainingProceeds->getCurrency(),
+        );
+    }
 }

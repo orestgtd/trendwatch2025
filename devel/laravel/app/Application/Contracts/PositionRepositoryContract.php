@@ -10,6 +10,7 @@ use App\Domain\{
     Confirmation\ValueObjects\CostAmount,
     Confirmation\ValueObjects\ProceedsAmount,
     Kernel\Identifiers\SecurityNumber,
+    Kernel\Money\Money,
     Position\Model\Position,
     Position\Record\ExpirablePositionRecord,
     Position\Record\PositionRecord,
@@ -19,13 +20,17 @@ use App\Domain\{
 interface PositionRepositoryContract
 {
     // Commands
+
     public function insert(Position $position): void;
+
     public function updateHolding(
         SecurityNumber $securityNumber,
         PositionQuantity $quantity,
         CostAmount $totalCost,
-        ProceedsAmount $totalProceeds): void;
-    public function updateQuantity(SecurityNumber $securityNumber, PositionQuantity $quantity): void;
+        ProceedsAmount $totalProceeds,
+        Money $remainingBasis): void;
+
+    public function expireHolding(SecurityNumber $securityNumber): void;
 
     // Queries
 

@@ -9,10 +9,6 @@ use App\Application\{
     Procedures\Expiration\Events\PositionExpired,
 };
 
-use App\Domain\{
-    Position\ValueObjects\PositionQuantity,
-};
-
 final class ApplyExpirationToPosition
 {
     public function __construct(
@@ -21,12 +17,8 @@ final class ApplyExpirationToPosition
 
     public function handle(PositionExpired $event): void
     {
-        $this->position_repository->updateQuantity(
-            securityNumber: $event
-                ->outcome
-                ->getExpiredPosition()
-                ->getSecurityNumber(),
-            quantity: PositionQuantity::zero()
+        $this->position_repository->expireHolding(
+            $event->outcome->getExpiredPosition()->getSecurityNumber()
         );
     }
 }

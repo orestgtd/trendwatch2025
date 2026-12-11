@@ -13,6 +13,7 @@ use App\Domain\Confirmation\{
 use App\Domain\Kernel\{
     Identifiers\SecurityNumber,
     Identifiers\Symbol,
+    Money\Money,
     SecurityInfo\SecurityInfo,
     Values\ExpirationDate,
     Values\PositionType,
@@ -76,6 +77,11 @@ abstract class Position
     public function getTotalProceeds(): ProceedsAmount
     {
         return $this->basis()->getTotalProceeds();
+    }
+
+    public function getRemainingBasis(): Money
+    {
+        return $this->basis()->getRemainingBasis();
     }
 
     /** Delegate to securityInfo */
