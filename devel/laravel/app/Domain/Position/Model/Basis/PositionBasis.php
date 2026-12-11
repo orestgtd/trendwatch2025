@@ -17,5 +17,5 @@ interface PositionBasis
     public function getTotalCost(): CostAmount;
     public function getTotalProceeds(): ProceedsAmount;
     public function getRemainingBasis(): Money;
-    public function expire(): PositionBasis;
+    public function retire(): PositionBasis;
 }

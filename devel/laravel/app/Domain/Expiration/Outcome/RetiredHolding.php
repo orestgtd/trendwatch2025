@@ -6,33 +6,33 @@ namespace App\Domain\Expiration\Outcome;
 
 use App\Domain\{
     Kernel\Identifiers\SecurityNumber,
-    Position\Model\ExpiredPosition,
+    Position\Model\RetiredPosition,
     RealizedGain\Model\RealizedGainBasis,
     RealizedGain\Outcome\NewRealizedGainCreated,
 };
 
-final class PositionExpired
+final class RetiredHolding
 {
     private function __construct(
-        private readonly ExpiredPosition $expiredPosition,
+        private readonly RetiredPosition $retiredPosition,
         private readonly RealizedGainBasis $realizedGainBasis,
     ) {}
 
     public static function create(
-        ExpiredPosition $expiredPosition,
+        RetiredPosition $retiredPosition,
         RealizedGainBasis $realizedGainBasis,
     ): self {
-        return new self($expiredPosition, $realizedGainBasis);
+        return new self($retiredPosition, $realizedGainBasis);
     }
 
-    public function getExpiredPosition(): ExpiredPosition
+    public function getRetiredPosition(): RetiredPosition
     {
-        return $this->expiredPosition;
+        return $this->retiredPosition;
     }
 
     public function getSecurityNumber(): SecurityNumber
     {
-        return $this->expiredPosition->getSecurityNumber();
+        return $this->retiredPosition->getSecurityNumber();
     }
 
     public function getRealizedGainOutcome(): NewRealizedGainCreated

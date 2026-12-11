@@ -93,7 +93,7 @@ final class ProceedsBase implements PositionBasis
         return $this;
     }
 
-    public function expire(): self
+    public function retire(): self
     {
         $this->baseQuantity = BaseQuantity::zero();
         $this->remainingProceeds = RemainingProceedsAmount::zero();

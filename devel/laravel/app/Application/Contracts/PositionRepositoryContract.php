@@ -30,7 +30,7 @@ interface PositionRepositoryContract
         ProceedsAmount $totalProceeds,
         Money $remainingBasis): void;
 
-    public function expireHolding(SecurityNumber $securityNumber): void;
+    public function retireHolding(SecurityNumber $securityNumber): void;
 
     // Queries
 

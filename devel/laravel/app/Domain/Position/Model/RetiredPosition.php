@@ -10,7 +10,7 @@ use App\Domain\{
     Position\Record\ExpirablePositionRecord,
 };
 
-final class ExpiredPosition
+final class RetiredPosition
 {
     private function __construct(
         private readonly SecurityInfo $securityInfo,

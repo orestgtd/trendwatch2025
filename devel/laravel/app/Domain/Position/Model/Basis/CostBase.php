@@ -94,7 +94,7 @@ final class CostBase implements PositionBasis
         return $realizedCost;
     }
 
-    public function expire(): self
+    public function retire(): self
     {
         $this->baseQuantity = BaseQuantity::zero();
         $this->remainingCost = RemainingCostAmount::zero();

@@ -7,9 +7,9 @@ namespace App\Infrastructure\Laravel\Providers;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
 
 use App\Application\Procedures\{
-    Expiration\Events\PositionExpired,
-    Expiration\Projections\ApplyExpirationToPosition,
-    Expiration\Projections\ApplyExpirationToRealizedGain,
+    Expiration\Events\PositionRetired,
+    Expiration\Projections\ApplyRetirementToPosition,
+    Expiration\Projections\ApplyRetirementToRealizedGain,
     ProcessTradeConfirmation\Events\RealizedGainCreated,
     ProcessTradeConfirmation\Events\PositionChanged,
     ProcessTradeConfirmation\Events\SecurityChanged,
@@ -26,9 +26,9 @@ class EventServiceProvider extends ServiceProvider
     protected $listen = [
         // Property defaults aren't tracked by line coverage; verified manually that
         // removing an entry fails the corresponding feature tests.
-        PositionExpired::class => [
-            ApplyExpirationToPosition::class,
-            ApplyExpirationToRealizedGain::class,
+        PositionRetired::class => [
+            ApplyRetirementToPosition::class,
+            ApplyRetirementToRealizedGain::class,
         ],
         // RealizedGainCreated::class => [
         //     ApplyRealizedGain::class,

@@ -6,16 +6,16 @@ namespace App\Application\Procedures\Expiration\Projections;
 
 use App\Application\{
     Contracts\RealizedGainRepositoryContract,
-    Procedures\Expiration\Events\PositionExpired,
+    Procedures\Expiration\Events\PositionRetired,
 };
 
-final class ApplyExpirationToRealizedGain
+final class ApplyRetirementToRealizedGain
 {
     public function __construct(
         private readonly RealizedGainRepositoryContract $realized_gain_repository,
     ) {}
 
-    public function handle(PositionExpired $event): void
+    public function handle(PositionRetired $event): void
     {
         $realizedGainBasis = $event
             ->outcome

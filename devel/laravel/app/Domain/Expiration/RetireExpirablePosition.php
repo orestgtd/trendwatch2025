@@ -7,19 +7,19 @@ namespace App\Domain\Expiration;
 use App\Domain\{
     Confirmation\ValueObjects\CostAmount,
     Confirmation\ValueObjects\ProceedsAmount,
-    Expiration\Outcome\PositionExpired,
+    Expiration\Outcome\RetiredHolding,
     Kernel\SecurityInfo\SecuritySnapshot,
     Kernel\Values\RealizationDate,
-    Position\Model\ExpiredPosition,
+    Position\Model\RetiredPosition,
     Position\Record\ExpirablePositionRecord,
     Position\ValueObjects\BaseQuantity,
     RealizedGain\Model\RealizedGainBasis,
     RealizedGain\ValueObjects\RealizationSource,
 };
 
-final class ExpirePosition
+final class RetireExpirablePosition
 {
-    public static function from(ExpirablePositionRecord $record): PositionExpired
+    public static function from(ExpirablePositionRecord $record): RetiredHolding
     {
         $expirationDate = $record->expirationDate;
         $quantity = $record->activeQuantity->toPositionQuantity();
@@ -36,8 +36,8 @@ final class ExpirePosition
             self::realizedProceeds($record),
         );
 
-        return PositionExpired::create(
-            ExpiredPosition::from($record),
+        return RetiredHolding::create(
+            RetiredPosition::from($record),
             $realizedGainBasis
         );
     }

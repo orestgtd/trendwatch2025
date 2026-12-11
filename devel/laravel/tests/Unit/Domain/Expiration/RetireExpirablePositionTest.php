@@ -9,14 +9,14 @@ use Tests\{
 use App\Domain\{
     Confirmation\ValueObjects\CostAmount,
     Confirmation\ValueObjects\ProceedsAmount,
-    Expiration\ExpirePosition,
-    Expiration\Outcome\PositionExpired,
+    Expiration\RetireExpirablePosition,
+    Expiration\Outcome\RetiredHolding,
     Kernel\Values\ExpirationDate,
+    Position\Model\RetiredPosition,
     RealizedGain\Outcome\NewRealizedGainCreated,
     RealizedGain\ValueObjects\RealizationSourceType,
 };
 
-use App\Domain\Position\Model\ExpiredPosition;
 use App\Foundation\Date;
 
 it('consumes all remaining quantity when position expires', function () {
@@ -30,11 +30,11 @@ it('consumes all remaining quantity when position expires', function () {
         ->build();
 
     // When the position is expired
-    $outcome = ExpirePosition::from($record);
+    $outcome = RetireExpirablePosition::from($record);
 
-    // Then the outcome should indicate position expired
-    expect($outcome)->toBeInstanceOf(PositionExpired::class);
-    expect($outcome->getExpiredPosition())->toBeInstanceOf(ExpiredPosition::class);
+    // Then the outcome should indicate position retired
+    expect($outcome)->toBeInstanceOf(RetiredHolding::class);
+    expect($outcome->getRetiredPosition())->toBeInstanceOf(RetiredPosition::class);
 
     // And a realized gain should be produced
     $realizedGainOutcome = $outcome->getRealizedGainOutcome();
@@ -63,7 +63,7 @@ it('realizes the remaining cost of a partly closed long position', function () {
         ->build();
 
     // When the position is expired
-    $realizedGainBasis = ExpirePosition::from($record)
+    $realizedGainBasis = RetireExpirablePosition::from($record)
         ->getRealizedGainOutcome()
         ->getRealizedGainBasis();
 
@@ -86,7 +86,7 @@ it('realizes the remaining proceeds of a partly closed short position', function
         ->build();
 
     // When the position is expired
-    $realizedGainBasis = ExpirePosition::from($record)
+    $realizedGainBasis = RetireExpirablePosition::from($record)
         ->getRealizedGainOutcome()
         ->getRealizedGainBasis();
 

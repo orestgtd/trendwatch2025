@@ -6,13 +6,13 @@ namespace App\Application\Procedures\Expiration;
 
 use App\Application\{
     EventManager,
-    Procedures\Expiration\Events\PositionExpired as PositionExpiredEvent,
+    Procedures\Expiration\Events\PositionRetired,
     Reports\Queries\GetExpirablePositionsQuery,
 };
 
 use App\Domain\{
-    Expiration\ExpirePosition,
-    Expiration\Outcome\PositionExpired,
+    Expiration\RetireExpirablePosition,
+    Expiration\Outcome\RetiredHolding,
 };
 
 use App\Foundation\{
@@ -31,7 +31,7 @@ class ExpirePositions
         $records = $this->query->asOf($asOf);
 
         foreach ($records as $record) {
-            $this->tapExpiration(ExpirePosition::from($record));
+            $this->tapExpiration(RetireExpirablePosition::from($record));
         }
 
         return new ExpirePositionsResult(
@@ -39,10 +39,10 @@ class ExpirePositions
         );
     }
 
-    private function tapExpiration(PositionExpired $outcome): void
+    private function tapExpiration(RetiredHolding $outcome): void
     {
         $this->eventManager->record(
-            new PositionExpiredEvent($outcome)
+            new PositionRetired($outcome)
         );
     }
 }

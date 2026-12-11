@@ -60,13 +60,13 @@ it('reduces the remaining proceeds by its share of a short cover', function () {
         ->toBeMonetary(RemainingProceedsAmount::class, '750.00', 'USD');
 });
 
-it('has no remaining proceeds once expired', function () {
+it('has no remaining proceeds once retired', function () {
     $basis = ProceedsBase::create(
         BaseQuantity::fromInt(100),
         ProceedsAmount::tryFrom('1000.00')->getValue(),
     );
 
-    $basis->expire();
+    $basis->retire();
 
     expect($basis->getRemainingProceeds())
         ->toBeMonetary(RemainingProceedsAmount::class, '0.00', 'USD');

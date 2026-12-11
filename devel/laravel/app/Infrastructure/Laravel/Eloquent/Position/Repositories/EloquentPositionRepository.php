@@ -132,7 +132,7 @@ class EloquentPositionRepository implements PositionRepositoryContract
             ]);
     }
 
-    public function expireHolding(SecurityNumber $securityNumber): void
+    public function retireHolding(SecurityNumber $securityNumber): void
     {
         EloquentPosition::where('security_number', $securityNumber)->first()
             ->update([

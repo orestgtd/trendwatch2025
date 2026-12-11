@@ -6,19 +6,19 @@ namespace App\Application\Procedures\Expiration\Projections;
 
 use App\Application\{
     Contracts\PositionRepositoryContract,
-    Procedures\Expiration\Events\PositionExpired,
+    Procedures\Expiration\Events\PositionRetired,
 };
 
-final class ApplyExpirationToPosition
+final class ApplyRetirementToPosition
 {
     public function __construct(
         private readonly PositionRepositoryContract $position_repository,
     ) {}
 
-    public function handle(PositionExpired $event): void
+    public function handle(PositionRetired $event): void
     {
-        $this->position_repository->expireHolding(
-            $event->outcome->getExpiredPosition()->getSecurityNumber()
+        $this->position_repository->retireHolding(
+            $event->outcome->getRetiredPosition()->getSecurityNumber()
         );
     }
 }

@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Application\Procedures\Expiration\Events;
 
 use App\Domain\{
-    Expiration\Outcome\PositionExpired as PositionExpiredOutcome,
+    Expiration\Outcome\RetiredHolding,
     Events\DomainEvent,
 };
 
-final class PositionExpired implements DomainEvent
+final class PositionRetired implements DomainEvent
 {
     public function __construct(
-        public readonly PositionExpiredOutcome $outcome
+        public readonly RetiredHolding $outcome
     ) {}
 
     public function aggregateType(): string

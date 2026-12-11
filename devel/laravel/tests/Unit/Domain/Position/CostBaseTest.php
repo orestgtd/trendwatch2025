@@ -60,13 +60,13 @@ it('reduces the remaining cost by its share of a sale', function () {
         ->toBeMonetary(RemainingCostAmount::class, '750.00', 'USD');
 });
 
-it('has no remaining cost once expired', function () {
+it('has no remaining cost once retired', function () {
     $basis = CostBase::create(
         BaseQuantity::fromInt(100),
         CostAmount::tryFrom('1000.00')->getValue(),
     );
 
-    $basis->expire();
+    $basis->retire();
 
     expect($basis->getRemainingCost())
         ->toBeMonetary(RemainingCostAmount::class, '0.00', 'USD');
