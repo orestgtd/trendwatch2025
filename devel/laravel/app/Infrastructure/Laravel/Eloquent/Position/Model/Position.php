@@ -12,6 +12,7 @@ use App\Domain\Confirmation\{
 use App\Domain\Kernel\{
     Identifiers\SecurityNumber,
     Identifiers\Symbol,
+    Money\Money,
     Values\ExpirationDate,
     Values\PositionType,
     Values\UnitType,
@@ -26,6 +27,7 @@ use App\Domain\Security\{
 };
 
 use App\Infrastructure\Laravel\Eloquent\{
+    Casts\MoneyCast,
     Casts\UnitTypeCast,
     Position\Casts\CostAmountCast,
     Position\Casts\PositionQuantityCast,
@@ -53,6 +55,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property CostAmount             $total_cost
  * @property ProceedsAmount         $total_proceeds
  * @property Maybe<ExpirationDate>  $expiration_date
+ * @property Money                  $remaining_basis
  */
 
 class Position extends Model
@@ -62,6 +65,7 @@ class Position extends Model
     // @pest-mutate-ignore
     protected $fillable = [
         'position_quantity',
+        'remaining_basis',
         'total_cost',
         'total_proceeds',
     ];
@@ -77,5 +81,6 @@ class Position extends Model
         'total_cost' => CostAmountCast::class,
         'total_proceeds' => ProceedsAmountCast::class,
         'expiration_date' => MaybeExpirationDateCast::class,
+        'remaining_basis' => MoneyCast::class,
     ];
 }

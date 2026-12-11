@@ -11,6 +11,7 @@ use App\Domain\Kernel\{
     Identifiers\SecurityNumber,
     Identifiers\Symbol,
     Money\Currency,
+    Money\Money,
     Money\MoneyAmount,
     SecurityInfo\SecurityInfo,
     Values\ExpirationDate,
@@ -42,6 +43,7 @@ final class PositionRecordBuilder
         private CostAmount $totalCost,
         private ProceedsAmount $totalProceeds,
         private ExpirationRule $expirationRule,
+        private ?Money $remainingBasis = null,
     ) {}
 
     public static function YYZ(): self
@@ -113,6 +115,15 @@ final class PositionRecordBuilder
         return $this;
     }
 
+    public function withRemainingBasis(string $value): self
+    {
+        $this->remainingBasis = Money::create(
+            MoneyAmount::fromString($value),
+            Currency::default()
+        );
+        return $this;
+    }
+
     public function build(): PositionRecord
     {
         return new PositionRecord(
@@ -127,6 +138,17 @@ final class PositionRecordBuilder
             $this->positionQuantity,
             $this->totalCost,
             $this->totalProceeds,
+            $this->remainingBasis ?? $this->wholeBasis(),
         );
+    }
+
+    private function wholeBasis(): Money
+    {
+        $basis = $this->positionType->delegate(
+            onLong: fn () => $this->totalCost,
+            onShort: fn () => $this->totalProceeds,
+        );
+
+        return Money::create($basis->getAmount(), $basis->getCurrency());
     }
 }

@@ -10,6 +10,7 @@ use App\Domain\Confirmation\{
 };
 
 use App\Domain\Kernel\{
+    Money\Money,
     SecurityInfo\SecurityInfo,
     Values\PositionType,
 };
@@ -26,5 +27,6 @@ final class PositionRecord
         public readonly PositionQuantity $positionQuantity,
         public readonly CostAmount $totalCost,
         public readonly ProceedsAmount $totalProceeds,
+        public readonly Money $remainingBasis,
     ) {}
 }

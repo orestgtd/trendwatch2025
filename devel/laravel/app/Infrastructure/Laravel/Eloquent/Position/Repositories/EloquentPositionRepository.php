@@ -56,6 +56,7 @@ class EloquentPositionRepository implements PositionRepositoryContract
                 $eloquent->position_quantity,
                 $eloquent->total_cost,
                 $eloquent->total_proceeds,
+                $eloquent->remaining_basis,
             )
             : $eloquent;
     }
@@ -79,6 +80,7 @@ class EloquentPositionRepository implements PositionRepositoryContract
                 $eloquent->position_quantity,
                 $eloquent->total_cost,
                 $eloquent->total_proceeds,
+                $eloquent->remaining_basis,
             ))
             ->toArray();
     }
@@ -101,6 +103,7 @@ class EloquentPositionRepository implements PositionRepositoryContract
                 $eloquent->position_quantity,
                 $eloquent->total_cost,
                 $eloquent->total_proceeds,
+                $eloquent->remaining_basis,
             ))
             ->all();
     }

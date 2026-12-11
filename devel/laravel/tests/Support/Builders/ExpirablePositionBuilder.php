@@ -16,6 +16,7 @@ use App\Domain\Kernel\{
     Identifiers\SecurityNumber,
     Identifiers\Symbol,
     Money\Currency,
+    Money\Money,
     Money\MoneyAmount,
     SecurityInfo\SecurityInfo,
     Values\ExpirationDate,
@@ -105,6 +106,17 @@ final class ExpirablePositionBuilder
             $this->positionQuantity,
             $this->totalCost,
             $this->totalProceeds,
+            $this->wholeBasis(),
         );
+    }
+
+    private function wholeBasis(): Money
+    {
+        $basis = $this->positionType->delegate(
+            onLong: fn () => $this->totalCost,
+            onShort: fn () => $this->totalProceeds,
+        );
+
+        return Money::create($basis->getAmount(), $basis->getCurrency());
     }
 }

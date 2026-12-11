@@ -22,6 +22,7 @@ use App\Domain\Position\{
     Record\PositionRecord,
     ValueObjects\BaseQuantity,
     ValueObjects\PositionQuantity,
+    ValueObjects\RemainingCostAmount,
 };
 
 use App\Domain\RealizedGain\{
@@ -67,6 +68,7 @@ final class LongPosition extends Position
                 BaseQuantity::fromPositionQuantity($record->positionQuantity),
                 $record->totalCost,
                 $record->totalProceeds,
+                RemainingCostAmount::fromMoney($record->remainingBasis),
             ),
         );
     }

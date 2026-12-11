@@ -7,6 +7,7 @@ namespace App\Domain\Position\Record;
 use App\Domain\{
     Confirmation\ValueObjects\CostAmount,
     Confirmation\ValueObjects\ProceedsAmount,
+    Kernel\Money\Money,
     Kernel\SecurityInfo\SecurityInfo,
     Kernel\Values\ExpirationDate,
     Kernel\Values\PositionType,
@@ -22,6 +23,7 @@ final class ExpirablePositionRecord
         public readonly ActivePositionQuantity $activeQuantity,
         public readonly CostAmount $totalCost,
         public readonly ProceedsAmount $totalProceeds,
+        public readonly Money $remainingBasis,
     ) {}
 
     public function toPositionRecord(): PositionRecord
@@ -32,6 +34,7 @@ final class ExpirablePositionRecord
             $this->activeQuantity->toPositionQuantity(),
             $this->totalCost,
             $this->totalProceeds,
+            $this->remainingBasis,
         );
     }
 }

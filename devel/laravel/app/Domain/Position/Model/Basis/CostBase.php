@@ -11,6 +11,7 @@ use App\Domain\{
     Confirmation\ValueObjects\ProceedsAmount,
     Confirmation\ValueObjects\TradeQuantity,
     Position\ValueObjects\BaseQuantity,
+    Position\ValueObjects\RemainingCostAmount,
 };
 
 final class CostBase implements PositionBasis
@@ -18,6 +19,7 @@ final class CostBase implements PositionBasis
     private BaseQuantity $baseQuantity;
     private CostAmount $totalCost;
     private ProceedsAmount $totalProceeds;
+    private RemainingCostAmount $remainingCost;
 
     public function __construct(
         BaseQuantity $baseQuantity,
@@ -26,6 +28,10 @@ final class CostBase implements PositionBasis
         $this->baseQuantity = $baseQuantity;
         $this->totalCost = $totalCost;
         $this->totalProceeds = ProceedsAmount::zero();
+        $this->remainingCost = RemainingCostAmount::create(
+            $totalCost->getAmount(),
+            $totalCost->getCurrency()
+        );
     }
 
     public static function create(
@@ -40,9 +46,11 @@ final class CostBase implements PositionBasis
         BaseQuantity $baseQuantity,
         CostAmount $totalCost,
         ProceedsAmount $totalProceeds,
+        RemainingCostAmount $remainingCost,
     ): self {
         $instance = new self($baseQuantity, $totalCost);
         $instance->totalProceeds = $totalProceeds;
+        $instance->remainingCost = $remainingCost;
 
         return $instance;
     }
@@ -55,12 +63,19 @@ final class CostBase implements PositionBasis
         );
 
         $this->totalCost = AddCost::calculate($this->totalCost, $tradeCost);
+        $this->remainingCost = $this->remainingCost->afterOpening($tradeCost);
 
         return $this;
     }
 
     public function addSale(TradeQuantity $tradeQuantity, ProceedsAmount $tradeProceeds): self
     {
+        $this->remainingCost = $this->remainingCost
+            ->afterClosing(
+                $tradeQuantity,
+                $this->baseQuantity
+            );
+
         $this->baseQuantity = BaseQuantity::fromInt(
             $this->baseQuantity->value()
             - $tradeQuantity->value()
@@ -74,6 +89,7 @@ final class CostBase implements PositionBasis
     public function expire(): self
     {
         $this->baseQuantity = BaseQuantity::zero();
+        $this->remainingCost = RemainingCostAmount::zero();
 
         return $this;
     }
@@ -81,5 +97,5 @@ final class CostBase implements PositionBasis
     public function getQuantity(): BaseQuantity { return $this->baseQuantity; }
     public function getTotalCost(): CostAmount { return $this->totalCost; }
     public function getTotalProceeds(): ProceedsAmount { return $this->totalProceeds; }
-
+    public function getRemainingCost(): RemainingCostAmount { return $this->remainingCost; }
 }

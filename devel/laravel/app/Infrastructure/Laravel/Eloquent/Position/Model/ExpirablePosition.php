@@ -12,6 +12,7 @@ use App\Domain\Confirmation\{
 use App\Domain\Kernel\{
     Identifiers\SecurityNumber,
     Identifiers\Symbol,
+    Money\Money,
     Values\ExpirationDate,
     Values\PositionType,
     Values\UnitType,
@@ -28,6 +29,7 @@ use App\Domain\Security\{
 use App\Foundation\Date;
 
 use App\Infrastructure\Laravel\Eloquent\{
+    Casts\MoneyCast,
     Casts\UnitTypeCast,
     Position\Casts\CostAmountCast,
     Position\Casts\ActivePositionQuantityCast,
@@ -56,6 +58,7 @@ use Illuminate\Database\Eloquent\{
  * @property CostAmount       $total_cost
  * @property ProceedsAmount   $total_proceeds
  * @property ExpirationDate   $expiration_date
+ * @property Money            $remaining_basis
  */
 
 final class ExpirablePosition extends QueryModel
@@ -73,6 +76,7 @@ final class ExpirablePosition extends QueryModel
         'total_cost' => CostAmountCast::class,
         'total_proceeds' => ProceedsAmountCast::class,
         'expiration_date' => ExpirationDateCast::class,
+        'remaining_basis' => MoneyCast::class,
     ];
 
     protected static function booted(): void
