@@ -194,4 +194,15 @@ final readonly class Confirmation
             default => throw new \LogicException("Unhandled TradeAction: {$this->tradeAction->value()}"),
         };
     }
+
+    /**
+     * @template T
+     * @param callable(): T $onNone
+     * @param callable(SecurityNumber): T $onSome
+     * @return T
+     */
+    public function matchAssignedOption(callable $onNone, callable $onSome): mixed
+    {
+        return $this->assignedOption->match(onSome: $onSome, onNone: $onNone);
+    }
 }

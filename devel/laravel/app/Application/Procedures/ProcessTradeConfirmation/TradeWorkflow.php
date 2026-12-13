@@ -6,9 +6,9 @@ namespace App\Application\Procedures\ProcessTradeConfirmation;
 
 use App\Application\Procedures\ProcessTradeConfirmation\{
     Dto\AssembledTradeData,
-    Lookups\PositionLookup,
     Outcomes\TradeProcessingOutcomes,
     Outcomes\TradeRequestOutcomes,
+    Services\AssignmentService,
     Services\PositionService,
     Services\SecurityService,
     Services\TradeService,
@@ -18,7 +18,6 @@ use App\Domain\{
     Confirmation\Outcome\ConfirmationOutcome,
     Kernel\Identifiers\SecurityNumber,
     Position\Active\Outcome\PositionOutcome,
-    Position\Active\Model\Position,
 };
 
 use App\Foundation\Result;
@@ -29,14 +28,16 @@ final class TradeWorkflow
         private PositionService $positionService,
         private SecurityService $securityService,
         private TradeService $tradeService,
-        private PositionLookup $positionLookup,
+        private AssignmentService $assignmentService,
     ) {}
 
     /** @return Result<TradeProcessingOutcomes> */
     public function process(AssembledTradeData $data): Result
     {
         return $this->determineOutcomes($data)
-            ->bind(fn (TradeProcessingOutcomes $outcomes) => $this->checkAssignedOption($outcomes));
+            ->bind(
+                fn (TradeProcessingOutcomes $outcomes) => $this->processAssignment($outcomes)
+            );
     }
 
     /** @return Result<TradeProcessingOutcomes> */
@@ -45,19 +46,6 @@ final class TradeWorkflow
         return $this->determineConfirmationOutcome($data)
             ->bind(fn (ConfirmationOutcome $confirmation) => $this->determineSecurityOutcome($data, $confirmation))
             ->bind(fn (TradeRequestOutcomes $outcomes) => $this->determinePositionOutcome($outcomes));
-    }
-
-    /** @return Result<TradeProcessingOutcomes> */
-    private function checkAssignedOption(TradeProcessingOutcomes $outcomes): Result
-    {
-        return $outcomes->getConfirmationOutcome()->getConfirmation()->getAssignedOption()->match(
-            onNone: fn () => Result::success($outcomes),
-            onSome: fn (SecurityNumber $option) => $this->positionLookup->matchBySecurityNumber(
-                $option,
-                onNotFound: fn () => Result::failure("Assigned option {$option} has no open position"),
-                onExists: fn (Position $position) => Result::success($outcomes),
-            ),
-        );
     }
 
     /** @return Result<ConfirmationOutcome> */
@@ -83,6 +71,22 @@ final class TradeWorkflow
         )->map(
             fn (PositionOutcome $positionOutcome) =>
                 new TradeProcessingOutcomes($requestOutcomes, $positionOutcome)
+        );
+    }
+
+    /** @return Result<TradeProcessingOutcomes> */
+    private function processAssignment(TradeProcessingOutcomes $outcomes): Result
+    {
+        return $outcomes->matchAssignedOption(
+
+            // No assignment; nothing more to do
+            onNone: fn () => Result::success($outcomes),
+
+            // Forced by an assignment: the assigned option must have a position to retire
+            onSome: fn (SecurityNumber $option) =>
+                $this->assignmentService
+                    ->findOptionToRetire($option)
+                    ->map(fn () => $outcomes),
         );
     }
 }
