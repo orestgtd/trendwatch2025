@@ -51,6 +51,8 @@ final class ParsedTradeRequestDto extends AbstractParsedRequestDto
         public readonly UnitPrice $unitPrice,
         public readonly Commission $commission,
         public readonly UsTax $usTax,
+        /** @var Maybe<SecurityNumber> */
+        public readonly Maybe $assignedOption,
     ) {}
 
     /** @return Result<self> */
@@ -70,6 +72,7 @@ final class ParsedTradeRequestDto extends AbstractParsedRequestDto
             'commission'       => Commission::tryFromOrZero($validatedDto->commission),
             'us_tax'           => UsTax::tryFromOrZero($validatedDto->usTax),
             'expiration_date'  => ExpirationDate::tryFromOrNone($validatedDto->expirationDate),
+            'assigned_option'  => self::parseAssignedOption($validatedDto->assignedOption),
         ]);
 
         return self::processCollection($collection)
@@ -93,6 +96,7 @@ final class ParsedTradeRequestDto extends AbstractParsedRequestDto
             $values['unit_price'],
             $values['commission'],
             $values['us_tax'],
+            $values['assigned_option'],
         );
     }
 
@@ -112,5 +116,15 @@ final class ParsedTradeRequestDto extends AbstractParsedRequestDto
         return $integer === false
             ? Result::failure("Invalid integer value: {$value}")
             : Result::success($integer);
+    }
+
+    /** @return Result<Maybe<SecurityNumber>> */
+    private static function parseAssignedOption(?string $value): Result
+    {
+        return ($value === null || $value === '')
+            ? Result::success(Maybe::none())
+            : SecurityNumber::tryFrom($value)->map(
+                fn (SecurityNumber $option) => Maybe::some($option)
+            );
     }
 }

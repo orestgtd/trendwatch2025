@@ -22,6 +22,7 @@ final class ValidatedTradeDto extends AbstractValidatedDto
         public readonly string $commission,
         public readonly string $usTax,
         public readonly ?string $expirationDate,
+        public readonly ?string $assignedOption,
     ) {
     }
 
@@ -65,6 +66,7 @@ final class ValidatedTradeDto extends AbstractValidatedDto
             $allValues['commission'],
             $allValues['us_tax'],
             $allValues['expiration_date'] ?? null,
+            $allValues['assigned_option'] ?? null,
         );
     }
 }

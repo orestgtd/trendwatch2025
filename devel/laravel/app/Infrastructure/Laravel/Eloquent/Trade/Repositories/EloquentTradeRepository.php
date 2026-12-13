@@ -52,6 +52,7 @@ class EloquentTradeRepository implements TradeRepositoryContract
                 $eloquent->unit_price,
                 $eloquent->commission,
                 $eloquent->us_tax,
+                $eloquent->assigned_option,
             )
             : $eloquent;
     }
@@ -83,6 +84,7 @@ class EloquentTradeRepository implements TradeRepositoryContract
             onExpiresOn: fn (ExpirationDate $date) => Maybe::some($date),
             onNeverExpires: fn () => Maybe::none(),
         );
+        $eloquent->assigned_option = $confirmation->getAssignedOption();
         
         return $eloquent;
     }

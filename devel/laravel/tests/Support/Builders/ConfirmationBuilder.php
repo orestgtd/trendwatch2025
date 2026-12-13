@@ -31,6 +31,7 @@ use App\Domain\Security\{
 
 use App\Foundation\{
     Date,
+    Maybe,
 };
 
 final class ConfirmationBuilder
@@ -182,6 +183,7 @@ final class ConfirmationBuilder
             $this->unitPrice,
             $this->commission,
             $this->usTax,
+            Maybe::none(),
         );
     }
 

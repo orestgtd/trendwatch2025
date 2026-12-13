@@ -22,7 +22,8 @@ final class BuildConfirmationFromRecord
             $record->tradeQuantity,
             $record->unitPrice,
             $record->commission,
-            $record->usTax
+            $record->usTax,
+            $record->assignedOption,
         );
     }
 }

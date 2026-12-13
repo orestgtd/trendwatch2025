@@ -36,6 +36,7 @@ final class CreateNewTrade
                     $dto->unitPrice,
                     $dto->commission,
                     $dto->usTax,
+                    $dto->assignedOption,
                 )
             )
         );

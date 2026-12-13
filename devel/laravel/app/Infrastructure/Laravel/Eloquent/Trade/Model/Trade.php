@@ -45,6 +45,7 @@ use App\Infrastructure\Laravel\Eloquent\Trade\Casts\{
 use App\Infrastructure\Laravel\Eloquent\Security\{
     Casts\DescriptionCast,
     Casts\MaybeExpirationDateCast,
+    Casts\MaybeSecurityNumberCast,
     Casts\SymbolCast,
 };
 
@@ -68,6 +69,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property Commission     $commission
  * @property UsTax          $us_tax
  * @property Maybe<ExpirationDate> $expiration_date
+ * @property Maybe<SecurityNumber> $assigned_option
  */
 
 class Trade extends Model
@@ -91,5 +93,6 @@ class Trade extends Model
         'commission' => CommissionCast::class,
         'us_tax' => UsTaxCast::class,
         'expiration_date' => MaybeExpirationDateCast::class,
+        'assigned_option' => MaybeSecurityNumberCast::class,
     ];
 }

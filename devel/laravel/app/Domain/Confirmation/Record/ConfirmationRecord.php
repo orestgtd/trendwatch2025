@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Confirmation\Record;
 
 use App\Domain\Kernel\{
+    Identifiers\SecurityNumber,
     Identifiers\TradeNumber,
     SecurityInfo\SecurityInfo,
     Values\TransactionDate,
@@ -19,8 +20,11 @@ use App\Domain\Confirmation\ValueObjects\{
     UsTax,
 };
 
+use App\Foundation\Maybe;
+
 final class ConfirmationRecord
 {
+    /** @param Maybe<SecurityNumber> $assignedOption */
     public function __construct(
         public readonly SecurityInfo $securityInfo,
         public readonly TradeNumber $tradeNumber,
@@ -31,5 +35,6 @@ final class ConfirmationRecord
         public readonly UnitPrice $unitPrice,
         public readonly Commission $commission,
         public readonly UsTax $usTax,
+        public readonly Maybe $assignedOption,
     ) {}
 }

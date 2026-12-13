@@ -36,8 +36,11 @@ use App\Domain\Security\{
     ValueObjects\Description,
 };
 
+use App\Foundation\Maybe;
+
 final readonly class Confirmation
 {
+    /** @param Maybe<SecurityNumber> $assignedOption */
     private function __construct(
         private SecurityInfo $securityInfo,
         private TradeNumber $tradeNumber,
@@ -48,8 +51,10 @@ final readonly class Confirmation
         private UnitPrice $unitPrice,
         private Commission $commission,
         private UsTax $usTax,
+        private Maybe $assignedOption,
     ) {}
 
+    /** @param Maybe<SecurityNumber> $assignedOption */
     public static function create(
         SecurityInfo $securityInfo,
         TradeNumber $tradeNumber,
@@ -60,6 +65,7 @@ final readonly class Confirmation
         UnitPrice $unitPrice,
         Commission $commission,
         UsTax $usTax,
+        Maybe $assignedOption,
     ): self {
         return new self(
             $securityInfo,
@@ -71,6 +77,7 @@ final readonly class Confirmation
             $unitPrice,
             $commission,
             $usTax,
+            $assignedOption,
         );
     }
 
@@ -87,6 +94,9 @@ final readonly class Confirmation
     public function getUnitPrice(): UnitPrice { return $this->unitPrice; }
     public function getUnitType(): UnitType { return $this->securityInfo->unitType; }
     public function getUsTax(): UsTax { return $this->usTax; }
+
+    /** @return Maybe<SecurityNumber> */
+    public function getAssignedOption(): Maybe { return $this->assignedOption; }
 
     public function securitySnapshot(): SecuritySnapshot
     {

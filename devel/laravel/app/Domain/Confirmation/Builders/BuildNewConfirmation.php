@@ -16,13 +16,17 @@ use App\Domain\Confirmation\ValueObjects\{
 };
 
 use App\Domain\Kernel\{
+    Identifiers\SecurityNumber,
     Identifiers\TradeNumber,
     SecurityInfo\SecurityInfo,
     Values\TransactionDate,
 };
 
+use App\Foundation\Maybe;
+
 final class BuildNewConfirmation
 {
+    /** @param Maybe<SecurityNumber> $assignedOption */
     public static function from(
         SecurityInfo $securityInfo,
         TradeNumber $tradeNumber,
@@ -33,6 +37,7 @@ final class BuildNewConfirmation
         UnitPrice $unitPrice,
         Commission $commission,
         UsTax $usTax,
+        Maybe $assignedOption,
     ): Confirmation {
         return Confirmation::create(
             $securityInfo,
@@ -44,6 +49,7 @@ final class BuildNewConfirmation
             $unitPrice,
             $commission,
             $usTax,
+            $assignedOption,
         );
     }
 }
