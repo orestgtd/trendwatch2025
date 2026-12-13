@@ -27,10 +27,11 @@ final class PositionLookup
         ){}
 
     /**
-     * @param callable(Position): Result<PositionOutcome> $onExists
-     * @param callable(): Result<PositionOutcome> $onNotFound
+     * @template T
+     * @param callable(Position): Result<T> $onExists
+     * @param callable(): Result<T> $onNotFound
      *
-     * @return Result<PositionOutcome>
+     * @return Result<T>
      */
     public function matchBySecurityNumber(
         SecurityNumber $securityNumber,

@@ -91,3 +91,18 @@ it(
         ]);
     }
 );
+
+it(
+    'rejects an assigned trade whose option is not open',
+    function () use ($assignedBuy) {
+
+        // GIVEN: no open position in the assigned option
+        $this->givenTradeData($assignedBuy);
+
+        // WHEN: the stock trade from its assignment arrives
+        $this->whenSubmittingTrades();
+
+        // THEN: the trade is rejected
+        $this->thenTheResponseFails();
+    }
+);
