@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Application\Procedures\Expiration\Events;
 
 use App\Domain\{
-    Expiration\Outcome\RetiredHolding,
+    Position\Expirable\Outcome\RetiredHolding,
     Events\DomainEvent,
 };
 

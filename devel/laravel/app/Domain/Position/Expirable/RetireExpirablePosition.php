@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Expiration;
+namespace App\Domain\Position\Expirable;
 
 use App\Domain\{
     Confirmation\ValueObjects\CostAmount,
     Confirmation\ValueObjects\ProceedsAmount,
-    Expiration\Outcome\RetiredHolding,
     Kernel\SecurityInfo\SecuritySnapshot,
     Kernel\Values\RealizationDate,
     Position\Active\ValueObjects\BaseQuantity,
+    Position\Expirable\Outcome\RetiredHolding,
     Position\Expirable\Record\ExpirablePositionRecord,
     Position\Retired\Model\RetiredPosition,
     RealizedGain\Model\RealizedGainBasis,

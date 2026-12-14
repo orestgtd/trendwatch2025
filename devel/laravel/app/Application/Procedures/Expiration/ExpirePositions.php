@@ -11,8 +11,8 @@ use App\Application\{
 };
 
 use App\Domain\{
-    Expiration\RetireExpirablePosition,
-    Expiration\Outcome\RetiredHolding,
+    Position\Expirable\RetireExpirablePosition,
+    Position\Expirable\Outcome\RetiredHolding,
 };
 
 use App\Foundation\{

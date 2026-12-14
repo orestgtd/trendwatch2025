@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Expiration\Outcome;
+namespace App\Domain\Position\Expirable\Outcome;
 
 use App\Domain\{
     Kernel\Identifiers\SecurityNumber,

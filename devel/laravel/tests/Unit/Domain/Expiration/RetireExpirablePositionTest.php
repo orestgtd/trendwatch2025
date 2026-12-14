@@ -9,9 +9,9 @@ use Tests\{
 use App\Domain\{
     Confirmation\ValueObjects\CostAmount,
     Confirmation\ValueObjects\ProceedsAmount,
-    Expiration\RetireExpirablePosition,
-    Expiration\Outcome\RetiredHolding,
     Kernel\Values\ExpirationDate,
+    Position\Expirable\RetireExpirablePosition,
+    Position\Expirable\Outcome\RetiredHolding,
     Position\Retired\Model\RetiredPosition,
     RealizedGain\Outcome\NewRealizedGainCreated,
     RealizedGain\ValueObjects\RealizationSourceType,
