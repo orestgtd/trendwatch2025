@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Position\Builders;
+namespace App\Domain\Position\Active\Builders;
 
 use App\Domain\Position\{
-    Model\LongPosition,
-    Model\Position,
-    Model\ShortPosition,
-    Record\PositionRecord,
+    Active\Model\LongPosition,
+    Active\Model\Position,
+    Active\Model\ShortPosition,
+    Active\Record\PositionRecord,
 };
 
 final class BuildPositionFromRecord

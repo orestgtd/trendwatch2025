@@ -10,9 +10,9 @@ use App\Domain\{
     Expiration\Outcome\RetiredHolding,
     Kernel\SecurityInfo\SecuritySnapshot,
     Kernel\Values\RealizationDate,
-    Position\Model\RetiredPosition,
-    Position\Record\ExpirablePositionRecord,
-    Position\ValueObjects\BaseQuantity,
+    Position\Active\ValueObjects\BaseQuantity,
+    Position\Expirable\Record\ExpirablePositionRecord,
+    Position\Retired\Model\RetiredPosition,
     RealizedGain\Model\RealizedGainBasis,
     RealizedGain\ValueObjects\RealizationSource,
 };

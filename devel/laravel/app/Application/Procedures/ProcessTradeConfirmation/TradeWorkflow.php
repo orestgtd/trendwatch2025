@@ -15,7 +15,7 @@ use App\Application\Procedures\ProcessTradeConfirmation\{
 
 use App\Domain\{
     Confirmation\Outcome\ConfirmationOutcome,
-    Position\Outcome\PositionOutcome,
+    Position\Active\Outcome\PositionOutcome,
 };
 
 use App\Foundation\Result;

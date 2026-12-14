@@ -7,7 +7,7 @@ namespace App\Application\Procedures\ProcessTradeConfirmation\Events;
 use App\Domain\{
     Confirmation\Model\Confirmation,
     Events\DomainEvent,
-    Position\Outcome\PositionOutcome,
+    Position\Active\Outcome\PositionOutcome,
 };
 
 final class PositionChanged implements DomainEvent

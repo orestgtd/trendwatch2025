@@ -19,7 +19,7 @@ use App\Domain\Kernel\{
 };
 
 use App\Domain\Position\{
-    ValueObjects\ActivePositionQuantity,
+    Active\ValueObjects\ActivePositionQuantity,
 };
 
 use App\Domain\Security\{

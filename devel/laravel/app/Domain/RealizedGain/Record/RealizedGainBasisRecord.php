@@ -19,7 +19,7 @@ use App\Domain\Kernel\{
 };
 
 use App\Domain\{
-    Position\ValueObjects\BaseQuantity,
+    Position\Active\ValueObjects\BaseQuantity,
     RealizedGain\ValueObjects\RealizationSource,
     Security\ValueObjects\Description,
 };

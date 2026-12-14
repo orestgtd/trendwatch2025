@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Position\Model\Basis;
+namespace App\Domain\Position\Active\Model\Basis;
 
 use App\Domain\{
     Calculations\AddCost,
@@ -12,8 +12,8 @@ use App\Domain\{
     Confirmation\ValueObjects\ProceedsAmount,
     Confirmation\ValueObjects\TradeQuantity,
     Kernel\Money\Money,
-    Position\ValueObjects\BaseQuantity,
-    Position\ValueObjects\RemainingCostAmount,
+    Position\Active\ValueObjects\BaseQuantity,
+    Position\Active\ValueObjects\RemainingCostAmount,
 };
 
 final class CostBase implements PositionBasis

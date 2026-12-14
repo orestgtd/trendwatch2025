@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Position\Model\Basis;
+namespace App\Domain\Position\Active\Model\Basis;
 
 use App\Domain\{
     Confirmation\ValueObjects\CostAmount,
     Confirmation\ValueObjects\ProceedsAmount,
     Kernel\Money\Money,
-    Position\ValueObjects\BaseQuantity,
+    Position\Active\ValueObjects\BaseQuantity,
 };
 
 interface PositionBasis

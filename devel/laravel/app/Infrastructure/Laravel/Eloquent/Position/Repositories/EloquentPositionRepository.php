@@ -15,12 +15,13 @@ use App\Domain\{
     Kernel\Money\Money,
     Kernel\SecurityInfo\SecurityInfo,
     Kernel\Values\ExpirationDate,
-    Position\Model\Position,
-    Position\Record\ExpirablePositionRecord,
-    Position\Record\PositionRecord,
-    Position\ValueObjects\PositionQuantity,
+    Position\Active\Model\Position,
+    Position\Active\Record\PositionRecord,
+    Position\Active\ValueObjects\PositionQuantity,
+    Position\Expirable\Record\ExpirablePositionRecord,
+    Security\Expiration\ExpirationRule,
 };
-use App\Domain\Security\Expiration\ExpirationRule;
+
 use App\Infrastructure\Laravel\Eloquent\{
     Position\Model\ExpirablePosition as EloquentExpirablePosition,
     Position\Model\Position as EloquentPosition,

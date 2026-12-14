@@ -15,9 +15,9 @@ use App\Domain\{
     Confirmation\ValueObjects\CostAmount,
     Confirmation\ValueObjects\ProceedsAmount,
     Confirmation\ValueObjects\TradeQuantity,
-    Position\Model\ShortPosition,
-    Position\Outcome\DecreasedHolding,
-    Position\ValueObjects\BaseQuantity,
+    Position\Active\Model\ShortPosition,
+    Position\Active\Outcome\DecreasedHolding,
+    Position\Active\ValueObjects\BaseQuantity,
     RealizedGain\Outcome\NewRealizedGainCreated,
 };
 

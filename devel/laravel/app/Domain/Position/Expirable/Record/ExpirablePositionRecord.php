@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Position\Record;
+namespace App\Domain\Position\Expirable\Record;
 
 use App\Domain\{
     Confirmation\ValueObjects\CostAmount,
@@ -11,7 +11,8 @@ use App\Domain\{
     Kernel\SecurityInfo\SecurityInfo,
     Kernel\Values\ExpirationDate,
     Kernel\Values\PositionType,
-    Position\ValueObjects\ActivePositionQuantity,
+    Position\Active\Record\PositionRecord,
+    Position\Active\ValueObjects\ActivePositionQuantity,
 };
 
 final class ExpirablePositionRecord

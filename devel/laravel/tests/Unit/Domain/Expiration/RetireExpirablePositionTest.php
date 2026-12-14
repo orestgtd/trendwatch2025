@@ -12,7 +12,7 @@ use App\Domain\{
     Expiration\RetireExpirablePosition,
     Expiration\Outcome\RetiredHolding,
     Kernel\Values\ExpirationDate,
-    Position\Model\RetiredPosition,
+    Position\Retired\Model\RetiredPosition,
     RealizedGain\Outcome\NewRealizedGainCreated,
     RealizedGain\ValueObjects\RealizationSourceType,
 };

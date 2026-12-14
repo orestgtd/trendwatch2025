@@ -6,7 +6,7 @@ namespace App\Domain\Expiration\Outcome;
 
 use App\Domain\{
     Kernel\Identifiers\SecurityNumber,
-    Position\Model\RetiredPosition,
+    Position\Retired\Model\RetiredPosition,
     RealizedGain\Model\RealizedGainBasis,
     RealizedGain\Outcome\NewRealizedGainCreated,
 };

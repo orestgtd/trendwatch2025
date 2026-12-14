@@ -10,8 +10,8 @@ use App\Application\{
 
 use App\Domain\{
     Confirmation\Model\Confirmation,
-    Position\Model\Position,
-    Position\Outcome\PositionOutcome,
+    Position\Active\Model\Position,
+    Position\Active\Outcome\PositionOutcome,
 };
 
 use App\Foundation\Result;

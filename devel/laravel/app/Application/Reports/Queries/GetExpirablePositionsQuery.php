@@ -8,8 +8,8 @@ use App\Application\{
     Contracts\PositionRepositoryContract,
 };
 
-use App\Domain\Position\{
-    Record\ExpirablePositionRecord,
+use App\Domain\{
+    Position\Expirable\Record\ExpirablePositionRecord,
 };
 
 use App\Foundation\Date;

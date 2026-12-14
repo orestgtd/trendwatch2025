@@ -5,8 +5,8 @@ namespace Tests\Unit\Domain\Position;
 use App\Domain\{
     Confirmation\ValueObjects\ProceedsAmount,
     Confirmation\ValueObjects\TradeQuantity,
-    Position\ValueObjects\BaseQuantity,
-    Position\ValueObjects\RemainingProceedsAmount,
+    Position\Active\ValueObjects\BaseQuantity,
+    Position\Active\ValueObjects\RemainingProceedsAmount,
     Services\DomainServices,
 };
 

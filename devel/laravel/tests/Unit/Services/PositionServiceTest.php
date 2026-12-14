@@ -8,22 +8,19 @@ use Tests\{
     TestCase,
 };
 
-use App\Application\Procedures\ProcessTradeConfirmation\{
-    Services\PositionProcessor,
+use App\Application\Procedures\{
+    ProcessTradeConfirmation\Services\PositionProcessor,
 };
 
-use App\Domain\Confirmation\{
-    ValueObjects\CostAmount,
-    ValueObjects\ProceedsAmount,
-};
-
-use App\Domain\Position\{
-    Model\LongPosition,
-    Model\ShortPosition,
-    Outcome\DecreasedHolding,
-    Outcome\IncreasedHolding,
-    Outcome\NewPositionCreated,
-    ValueObjects\PositionQuantity,
+use App\Domain\{
+    Confirmation\ValueObjects\CostAmount,
+    Confirmation\ValueObjects\ProceedsAmount,
+    Position\Active\Model\LongPosition,
+    Position\Active\Model\ShortPosition,
+    Position\Active\Outcome\DecreasedHolding,
+    Position\Active\Outcome\IncreasedHolding,
+    Position\Active\Outcome\NewPositionCreated,
+    Position\Active\ValueObjects\PositionQuantity,
 };
 
 pest()->extend(TestCase::class);

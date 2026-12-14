@@ -2,32 +2,24 @@
 
 namespace Tests\Support\Builders;
  
-use App\Domain\Confirmation\ValueObjects\{
-    CostAmount,
-    ProceedsAmount,
+use App\Domain\{
+    Confirmation\ValueObjects\CostAmount,
+    Confirmation\ValueObjects\ProceedsAmount,
+    Kernel\Identifiers\SecurityNumber,
+    Kernel\Identifiers\Symbol,
+    Kernel\Money\Currency,
+    Kernel\Money\Money,
+    Kernel\Money\MoneyAmount,
+    Kernel\SecurityInfo\SecurityInfo,
+    Kernel\Values\ExpirationDate,
+    Kernel\Values\PositionType,
+    Kernel\Values\UnitType,
+    Position\Active\ValueObjects\ActivePositionQuantity,
+    Position\Expirable\Record\ExpirablePositionRecord,
+    Security\Expiration\ExpirationRule,
+    Security\ValueObjects\Description,
 };
 
-use App\Domain\Position\{
-    Record\ExpirablePositionRecord,
-    ValueObjects\ActivePositionQuantity,
-};
-
-use App\Domain\Kernel\{
-    Identifiers\SecurityNumber,
-    Identifiers\Symbol,
-    Money\Currency,
-    Money\Money,
-    Money\MoneyAmount,
-    SecurityInfo\SecurityInfo,
-    Values\ExpirationDate,
-    Values\PositionType,
-    Values\UnitType,
-};
-
-use App\Domain\Security\{
-    ValueObjects\Description,
-};
-use App\Domain\Security\Expiration\ExpirationRule;
 use App\Foundation\Date;
 
 final class ExpirablePositionBuilder

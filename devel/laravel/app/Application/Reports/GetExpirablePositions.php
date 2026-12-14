@@ -9,9 +9,9 @@ use App\Application\{
 };
 
 use App\Domain\{
-    Position\Builders\BuildPositionFromRecord,
-    Position\Model\Position,
-    Position\Record\ExpirablePositionRecord,
+    Position\Active\Builders\BuildPositionFromRecord,
+    Position\Active\Model\Position,
+    Position\Expirable\Record\ExpirablePositionRecord,
 };
 
 use App\Foundation\{

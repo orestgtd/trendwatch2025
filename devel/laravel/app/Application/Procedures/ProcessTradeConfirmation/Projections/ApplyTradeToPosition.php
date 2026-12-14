@@ -14,11 +14,11 @@ use App\Application\Procedures\{
 };
 
 use App\Domain\Position\{
-    Model\Position,
-    Outcome\DecreasedHolding,
-    Outcome\IncreasedHolding,
-    Outcome\NewPositionCreated,
-    Outcome\PositionOutcome,
+    Active\Model\Position,
+    Active\Outcome\DecreasedHolding,
+    Active\Outcome\IncreasedHolding,
+    Active\Outcome\NewPositionCreated,
+    Active\Outcome\PositionOutcome,
 };
 
 use App\Domain\RealizedGain\{

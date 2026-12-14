@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Position\Model;
+namespace App\Domain\Position\Retired\Model;
 
 use App\Domain\{
     Kernel\Identifiers\SecurityNumber,
     Kernel\SecurityInfo\SecurityInfo,
-    Position\Record\ExpirablePositionRecord,
+    Position\Expirable\Record\ExpirablePositionRecord,
 };
 
 final class RetiredPosition

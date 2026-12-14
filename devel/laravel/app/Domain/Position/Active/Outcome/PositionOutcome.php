@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Position\Outcome;
+namespace App\Domain\Position\Active\Outcome;
 
 use App\Domain\{
     Outcome\Outcome,
-    Position\Model\Position,
+    Position\Active\Model\Position,
     RealizedGain\Outcome\RealizedGainOutcome,
 };
 

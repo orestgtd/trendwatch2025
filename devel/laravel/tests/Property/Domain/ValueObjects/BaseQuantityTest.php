@@ -3,7 +3,7 @@
 namespace Tests\Property\Domain\ValueObjects;
 
 use App\Domain\{
-    Position\ValueObjects\BaseQuantity,
+    Position\Active\ValueObjects\BaseQuantity,
 };
 
 use Eris\{

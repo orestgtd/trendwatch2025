@@ -10,7 +10,7 @@ use App\Application\{
 
 use App\Domain\{
     Confirmation\Outcome\ConfirmationOutcome,
-    Position\Outcome\PositionOutcome,
+    Position\Active\Outcome\PositionOutcome,
     Security\Outcome\SecurityOutcome,
 };
 

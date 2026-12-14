@@ -6,8 +6,8 @@ use App\Domain\{
     Calculations\RealizedCost,
     Confirmation\ValueObjects\CostAmount,
     Confirmation\ValueObjects\TradeQuantity,
-    Position\ValueObjects\BaseQuantity,
-    Position\ValueObjects\RemainingCostAmount,
+    Position\Active\ValueObjects\BaseQuantity,
+    Position\Active\ValueObjects\RemainingCostAmount,
     Services\DomainServices,
 };
 

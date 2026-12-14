@@ -2,33 +2,24 @@
 
 namespace Tests\Support\Builders;
  
-use App\Domain\Confirmation\ValueObjects\{
-    CostAmount,
-    ProceedsAmount,
-};
-
-use App\Domain\Position\{
-    Builders\BuildPositionFromRecord,
-    Model\Position,
-    Record\PositionRecord,
-    ValueObjects\PositionQuantity,
-};
-
-use App\Domain\Kernel\{
-    Identifiers\SecurityNumber,
-    Identifiers\Symbol,
-    Money\Currency,
-    Money\Money,
-    Money\MoneyAmount,
-    SecurityInfo\SecurityInfo,
-    Values\ExpirationDate,
-    Values\PositionType,
-    Values\UnitType,
-};
-
-use App\Domain\Security\{
-    Expiration\ExpirationRule,
-    ValueObjects\Description,
+use App\Domain\{
+    Confirmation\ValueObjects\CostAmount,
+    Confirmation\ValueObjects\ProceedsAmount,
+    Kernel\Identifiers\SecurityNumber,
+    Kernel\Identifiers\Symbol,
+    Kernel\Money\Currency,
+    Kernel\Money\Money,
+    Kernel\Money\MoneyAmount,
+    Kernel\SecurityInfo\SecurityInfo,
+    Kernel\Values\ExpirationDate,
+    Kernel\Values\PositionType,
+    Kernel\Values\UnitType,
+    Position\Active\Builders\BuildPositionFromRecord,
+    Position\Active\Model\Position,
+    Position\Active\Record\PositionRecord,
+    Position\Active\ValueObjects\PositionQuantity,
+    Security\Expiration\ExpirationRule,
+    Security\ValueObjects\Description,
 };
 
 use App\Foundation\Date;

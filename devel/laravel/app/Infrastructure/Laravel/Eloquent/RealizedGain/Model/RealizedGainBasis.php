@@ -8,7 +8,7 @@ use App\Domain\{
     Confirmation\ValueObjects\TradeQuantity,
     Confirmation\ValueObjects\CostAmount,
     Confirmation\ValueObjects\ProceedsAmount,
-    Position\ValueObjects\BaseQuantity,
+    Position\Active\ValueObjects\BaseQuantity,
     RealizedGain\ValueObjects\RealizationSource,
     Security\ValueObjects\Description,
 };

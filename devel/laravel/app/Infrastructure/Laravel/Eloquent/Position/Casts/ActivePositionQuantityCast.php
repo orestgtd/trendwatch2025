@@ -11,7 +11,7 @@ use App\Application\{
 };
 
 use App\Domain\{
-    Position\ValueObjects\ActivePositionQuantity,
+    Position\Active\ValueObjects\ActivePositionQuantity,
 };
 
 /** @implements CastsAttributes<ActivePositionQuantity, ActivePositionQuantity> */

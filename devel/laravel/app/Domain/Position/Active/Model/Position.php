@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Position\Model;
+namespace App\Domain\Position\Active\Model;
 
 use App\Domain\Confirmation\{
     Model\Confirmation,
@@ -21,11 +21,11 @@ use App\Domain\Kernel\{
 };
 
 use App\Domain\Position\{
-    Model\Basis\PositionBasis,
-    Outcome\PositionOutcome,
-    Outcome\NewPositionCreated,
-    ValueObjects\BaseQuantity,
-    ValueObjects\PositionQuantity,
+    Active\Model\Basis\PositionBasis,
+    Active\Outcome\PositionOutcome,
+    Active\Outcome\NewPositionCreated,
+    Active\ValueObjects\BaseQuantity,
+    Active\ValueObjects\PositionQuantity,
 };
 
 use App\Domain\Security\{

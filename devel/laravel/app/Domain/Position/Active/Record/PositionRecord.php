@@ -2,21 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Position\Record;
+namespace App\Domain\Position\Active\Record;
 
-use App\Domain\Confirmation\{
-    ValueObjects\CostAmount,
-    ValueObjects\ProceedsAmount,
-};
-
-use App\Domain\Kernel\{
-    Money\Money,
-    SecurityInfo\SecurityInfo,
-    Values\PositionType,
-};
-
-use App\Domain\Position\{
-    ValueObjects\PositionQuantity,
+use App\Domain\{
+    Confirmation\ValueObjects\CostAmount,
+    Confirmation\ValueObjects\ProceedsAmount,
+    Kernel\Money\Money,
+    Kernel\SecurityInfo\SecurityInfo,
+    Kernel\Values\PositionType,
+    Position\Active\ValueObjects\PositionQuantity,
 };
 
 final class PositionRecord

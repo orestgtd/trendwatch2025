@@ -18,7 +18,7 @@ use App\Domain\{
     Confirmation\ValueObjects\CostAmount,
     Confirmation\ValueObjects\ProceedsAmount,
     Confirmation\ValueObjects\TradeQuantity,
-    Position\ValueObjects\BaseQuantity,
+    Position\Active\ValueObjects\BaseQuantity,
     RealizedGain\Model\RealizedGainBasis,
     RealizedGain\Record\RealizedGainBasisRecord,
     RealizedGain\ValueObjects\RealizationSource,

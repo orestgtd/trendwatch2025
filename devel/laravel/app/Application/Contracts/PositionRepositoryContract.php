@@ -11,10 +11,10 @@ use App\Domain\{
     Confirmation\ValueObjects\ProceedsAmount,
     Kernel\Identifiers\SecurityNumber,
     Kernel\Money\Money,
-    Position\Model\Position,
-    Position\Record\ExpirablePositionRecord,
-    Position\Record\PositionRecord,
-    Position\ValueObjects\PositionQuantity,
+    Position\Active\Model\Position,
+    Position\Active\Record\PositionRecord,
+    Position\Active\ValueObjects\PositionQuantity,
+    Position\Expirable\Record\ExpirablePositionRecord,
 };
 
 interface PositionRepositoryContract

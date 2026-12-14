@@ -7,20 +7,19 @@ use Tests\{
     Support\Builders\PositionRecordBuilder,
 };
 
-use App\Application\Procedures\ProcessTradeConfirmation\{
-    Services\PositionProcessor,
+use App\Application\Procedures\{
+    ProcessTradeConfirmation\Services\PositionProcessor,
 };
-use App\Domain\Confirmation\ValueObjects\CostAmount;
-use App\Domain\Confirmation\ValueObjects\ProceedsAmount;
-use App\Domain\Confirmation\ValueObjects\TradeQuantity;
-use App\Domain\Position\{
-    Model\LongPosition,
-    Outcome\DecreasedHolding,
-};
-use App\Domain\Position\ValueObjects\BaseQuantity;
-use App\Domain\Position\ValueObjects\PositionQuantity;
-use App\Domain\RealizedGain\{
-    Outcome\NewRealizedGainCreated,
+
+use App\Domain\{
+    Confirmation\ValueObjects\CostAmount,
+    Confirmation\ValueObjects\ProceedsAmount,
+    Confirmation\ValueObjects\TradeQuantity,
+    Position\Active\Model\LongPosition,
+    Position\Active\Outcome\DecreasedHolding,
+    Position\Active\ValueObjects\BaseQuantity,
+    Position\Active\ValueObjects\PositionQuantity,
+    RealizedGain\Outcome\NewRealizedGainCreated,
 };
 
 /**

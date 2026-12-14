@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Position\Model;
+namespace App\Domain\Position\Active\Model;
 
 use App\Domain\Confirmation\{
     Model\Confirmation,
@@ -15,14 +15,14 @@ use App\Domain\Kernel\{
 };
 
 use App\Domain\Position\{
-    Model\Position,
-    Model\Basis\CostBase,
-    Outcome\DecreasedHolding,
-    Outcome\IncreasedHolding,
-    Record\PositionRecord,
-    ValueObjects\BaseQuantity,
-    ValueObjects\PositionQuantity,
-    ValueObjects\RemainingCostAmount,
+    Active\Model\Position,
+    Active\Model\Basis\CostBase,
+    Active\Outcome\DecreasedHolding,
+    Active\Outcome\IncreasedHolding,
+    Active\Record\PositionRecord,
+    Active\ValueObjects\BaseQuantity,
+    Active\ValueObjects\PositionQuantity,
+    Active\ValueObjects\RemainingCostAmount,
 };
 
 use App\Domain\RealizedGain\{

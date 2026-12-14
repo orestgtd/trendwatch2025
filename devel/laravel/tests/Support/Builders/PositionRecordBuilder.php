@@ -20,8 +20,8 @@ use App\Domain\Kernel\{
 };
 
 use App\Domain\Position\{
-    Record\PositionRecord,
-    ValueObjects\PositionQuantity,
+    Active\Record\PositionRecord,
+    Active\ValueObjects\PositionQuantity,
 };
 
 use App\Domain\Security\{

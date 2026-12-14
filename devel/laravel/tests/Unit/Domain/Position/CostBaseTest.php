@@ -6,9 +6,9 @@ use App\Domain\{
     Confirmation\ValueObjects\CostAmount,
     Confirmation\ValueObjects\ProceedsAmount,
     Confirmation\ValueObjects\TradeQuantity,
-    Position\Model\Basis\CostBase,
-    Position\ValueObjects\BaseQuantity,
-    Position\ValueObjects\RemainingCostAmount,
+    Position\Active\Model\Basis\CostBase,
+    Position\Active\ValueObjects\BaseQuantity,
+    Position\Active\ValueObjects\RemainingCostAmount,
     Services\DomainServices,
 };
 

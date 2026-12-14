@@ -8,7 +8,7 @@ use App\Application\{
     Contracts\PositionRepositoryContract,
 };
 
-use App\Domain\Position\{
+use App\Domain\Position\Active\{
     Builders\BuildPositionFromRecord,
     Model\Position,
     Record\PositionRecord,

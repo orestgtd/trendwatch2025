@@ -3,11 +3,13 @@
 namespace Tests\Property\Domain\Position;
 
 use App\Domain\{
-    Position\Model\Position,
+    Position\Active\Model\Position,
 };
 
-use Eris\Generators;
-use Eris\TestTrait;
+use Eris\{
+    Generators,
+    TestTrait,
+};
 
 use Tests\{
     Support\Builders\ConfirmationBuilder,

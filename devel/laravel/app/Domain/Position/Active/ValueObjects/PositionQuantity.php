@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Position\ValueObjects;
+namespace App\Domain\Position\Active\ValueObjects;
 
 use App\Domain\{
     Confirmation\ValueObjects\TradeQuantity,
-    Position\ValueObjects\BaseQuantity,
+    Position\Active\ValueObjects\BaseQuantity,
     Support\ValueObjects\Abstract\AbstractIntValueObject,
 };
 

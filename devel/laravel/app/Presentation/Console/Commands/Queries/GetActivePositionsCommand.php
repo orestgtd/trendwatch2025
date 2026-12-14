@@ -9,7 +9,7 @@ use App\Application\{
 };
 
 use App\Domain\{
-    Position\Model\Position,
+    Position\Active\Model\Position,
 };
 
 use App\Presentation\{

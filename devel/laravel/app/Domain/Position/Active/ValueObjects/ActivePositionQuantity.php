@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Position\ValueObjects;
+namespace App\Domain\Position\Active\ValueObjects;
 
 use App\Domain\{
     Support\ValueObjects\Abstract\AbstractIntValueObject,

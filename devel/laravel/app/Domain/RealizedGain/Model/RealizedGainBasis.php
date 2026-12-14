@@ -13,14 +13,11 @@ use App\Domain\Kernel\{
     Values\UnitType,
 };
 
-use App\Domain\Confirmation\ValueObjects\{
-    CostAmount,
-    ProceedsAmount,
-    TradeQuantity,
-};
-
 use App\Domain\{
-    Position\ValueObjects\BaseQuantity,
+    Confirmation\ValueObjects\CostAmount,
+    Confirmation\ValueObjects\ProceedsAmount,
+    Confirmation\ValueObjects\TradeQuantity,
+    Position\Active\ValueObjects\BaseQuantity,
     RealizedGain\ValueObjects\RealizationSource,
     Security\ValueObjects\Description,
 };

@@ -6,7 +6,7 @@ namespace App\Presentation\Presenters;
 
 use App\Domain\{
     Kernel\Values\ExpirationDate,
-    Position\Model\Position,
+    Position\Active\Model\Position,
 };
 
 use App\Presentation\ViewModels\{

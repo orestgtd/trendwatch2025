@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Position\Outcome;
+namespace App\Domain\Position\Active\Outcome;
 
 use App\Domain\{
-    Outcome\AbstractOutcome,
     Outcome\OutcomeKind,
-    Position\Model\Position,
+    Position\Active\Model\Position,
+    Outcome\AbstractOutcome,
 };
 
 abstract class AbstractPositionOutcome

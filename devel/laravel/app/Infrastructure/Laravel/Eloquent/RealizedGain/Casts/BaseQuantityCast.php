@@ -6,7 +6,7 @@ namespace App\Infrastructure\Laravel\Eloquent\RealizedGain\Casts;
 
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
 
-use App\Domain\Position\ValueObjects\BaseQuantity;
+use App\Domain\Position\Active\ValueObjects\BaseQuantity;
 
 /** @implements CastsAttributes<BaseQuantity, string> */
 final class BaseQuantityCast implements CastsAttributes

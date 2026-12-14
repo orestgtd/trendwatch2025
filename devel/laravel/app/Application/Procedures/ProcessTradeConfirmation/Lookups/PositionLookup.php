@@ -12,7 +12,7 @@ use App\Domain\Kernel\{
     Identifiers\SecurityNumber,
 };
 
-use App\Domain\Position\{
+use App\Domain\Position\Active\{
     Builders\BuildPositionFromRecord,
     Model\Position,
     Outcome\PositionOutcome,
