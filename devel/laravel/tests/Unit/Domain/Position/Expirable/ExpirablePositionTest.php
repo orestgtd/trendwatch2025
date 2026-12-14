@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Unit\Domain\Expiration;
+namespace Tests\Unit\Domain\Position\Expirable;
 
 use Tests\{
     Support\Builders\ExpirablePositionBuilder,
@@ -10,7 +10,6 @@ use App\Domain\{
     Confirmation\ValueObjects\CostAmount,
     Confirmation\ValueObjects\ProceedsAmount,
     Kernel\Values\ExpirationDate,
-    Position\Expirable\RetireExpirablePosition,
     Position\Expirable\Outcome\RetiredHolding,
     Position\Retired\Model\RetiredPosition,
     RealizedGain\Outcome\NewRealizedGainCreated,
@@ -24,13 +23,13 @@ it('consumes all remaining quantity when position expires', function () {
     $expirationDate = Date::fromString('2026-01-15');
 
     // Given an expired long position with remaining quantity
-    $record = ExpirablePositionBuilder::LongCall($expirationDate)
+    $expirable = ExpirablePositionBuilder::LongCall($expirationDate)
         ->withQuantity(5)
         ->withTotalCost('500.00')
         ->build();
 
     // When the position is expired
-    $outcome = RetireExpirablePosition::from($record);
+    $outcome = $expirable->retire();
 
     // Then the outcome should indicate position retired
     expect($outcome)->toBeInstanceOf(RetiredHolding::class);
@@ -55,7 +54,7 @@ it('realizes the remaining cost of a partly closed long position', function () {
 
     // Given a long call, 5 of 10 contracts already sold:
     // total cost 1000.00, 500.00 of it already realized
-    $record = ExpirablePositionBuilder::LongCall(Date::fromString('2026-01-15'))
+    $expirable = ExpirablePositionBuilder::LongCall(Date::fromString('2026-01-15'))
         ->withQuantity(5)
         ->withTotalCost('1000.00')
         ->withTotalProceeds('800.00')
@@ -63,7 +62,7 @@ it('realizes the remaining cost of a partly closed long position', function () {
         ->build();
 
     // When the position is expired
-    $realizedGainBasis = RetireExpirablePosition::from($record)
+    $realizedGainBasis = $expirable->retire()
         ->getRealizedGainOutcome()
         ->getRealizedGainBasis();
 
@@ -78,7 +77,7 @@ it('realizes the remaining proceeds of a partly closed short position', function
 
     // Given a short call, 5 of 10 contracts already covered:
     // total proceeds 1000.00, 500.00 of it already realized
-    $record = ExpirablePositionBuilder::ShortCall(Date::fromString('2026-01-15'))
+    $expirable = ExpirablePositionBuilder::ShortCall(Date::fromString('2026-01-15'))
         ->withQuantity(5)
         ->withTotalProceeds('1000.00')
         ->withTotalCost('200.00')
@@ -86,7 +85,7 @@ it('realizes the remaining proceeds of a partly closed short position', function
         ->build();
 
     // When the position is expired
-    $realizedGainBasis = RetireExpirablePosition::from($record)
+    $realizedGainBasis = $expirable->retire()
         ->getRealizedGainOutcome()
         ->getRealizedGainBasis();
 

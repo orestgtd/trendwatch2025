@@ -60,4 +60,13 @@ final class SecurityInfo
     {
         return $this->expirationRule->isExpiredAsOf($asOf);
     }
+
+    public function snapshot(): SecuritySnapshot
+    {
+        return SecuritySnapshot::from(
+            $this->securityNumber,
+            $this->symbol,
+            $this->canonicalDescription
+        );
+    }
 }

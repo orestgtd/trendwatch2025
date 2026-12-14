@@ -7,6 +7,7 @@ namespace App\Domain\Position\Expirable\Record;
 use App\Domain\{
     Confirmation\ValueObjects\CostAmount,
     Confirmation\ValueObjects\ProceedsAmount,
+    Kernel\Identifiers\SecurityNumber,
     Kernel\Money\Money,
     Kernel\SecurityInfo\SecurityInfo,
     Kernel\Values\ExpirationDate,
@@ -38,4 +39,6 @@ final class ExpirablePositionRecord
             $this->remainingBasis,
         );
     }
+
+    public function getSecurityNumber(): SecurityNumber { return $this->securityInfo->securityNumber; }
 }

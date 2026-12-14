@@ -11,11 +11,13 @@ use App\Application\{
 };
 
 use App\Domain\{
-    Position\Expirable\RetireExpirablePosition,
+    Position\Expirable\Model\ExpirablePosition,
     Position\Expirable\Outcome\RetiredHolding,
+    Position\Expirable\Record\ExpirablePositionRecord,
 };
 
 use App\Foundation\{
+    Collection,
     Date,
 };
 
@@ -28,14 +30,15 @@ class ExpirePositions
 
     public function handle(Date $asOf): ExpirePositionsResult
     {
-        $records = $this->query->asOf($asOf);
-
-        foreach ($records as $record) {
-            $this->tapExpiration(RetireExpirablePosition::from($record));
-        }
+        $count = Collection::from(
+            $this->query->asOf($asOf)
+        )->map(fn (ExpirablePositionRecord $record) => ExpirablePosition::from($record))
+        ->map(fn (ExpirablePosition $expirable) => $expirable->retire())
+        ->each(fn (RetiredHolding $outcome) => $this->tapExpiration($outcome))
+        ->count();
 
         return new ExpirePositionsResult(
-            expiredCount: count($records)
+            expiredCount: $count
         );
     }
 

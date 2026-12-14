@@ -15,6 +15,7 @@ use App\Domain\{
     Kernel\Values\PositionType,
     Kernel\Values\UnitType,
     Position\Active\ValueObjects\ActivePositionQuantity,
+    Position\Expirable\Model\ExpirablePosition,
     Position\Expirable\Record\ExpirablePositionRecord,
     Security\Expiration\ExpirationRule,
     Security\ValueObjects\Description,
@@ -106,7 +107,7 @@ final class ExpirablePositionBuilder
         return $this;
     }
 
-    public function build(): ExpirablePositionRecord
+    public function build(): ExpirablePosition
     {
         $securityInfo = SecurityInfo::from(
             $this->securityNumber,
@@ -116,7 +117,7 @@ final class ExpirablePositionBuilder
             ExpirationRule::expiresOn($this->expirationDate),
         );
 
-        return new ExpirablePositionRecord(
+        $record = new ExpirablePositionRecord(
             $securityInfo,
             $this->expirationDate,
             $this->positionType,
@@ -125,6 +126,8 @@ final class ExpirablePositionBuilder
             $this->totalProceeds,
             $this->remainingBasis ?? $this->wholeBasis(),
         );
+
+        return ExpirablePosition::from($record);
     }
 
     private function wholeBasis(): Money

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Position\Expirable;
+namespace App\Domain\Position\Expirable\Model;
 
 use App\Domain\{
     Confirmation\ValueObjects\CostAmount,
     Confirmation\ValueObjects\ProceedsAmount,
-    Kernel\SecurityInfo\SecuritySnapshot,
+    Kernel\Identifiers\SecurityNumber,
     Kernel\Values\RealizationDate,
     Position\Active\ValueObjects\BaseQuantity,
     Position\Expirable\Outcome\RetiredHolding,
@@ -17,23 +17,39 @@ use App\Domain\{
     RealizedGain\ValueObjects\RealizationSource,
 };
 
-final class RetireExpirablePosition
+final class ExpirablePosition
 {
-    public static function from(ExpirablePositionRecord $record): RetiredHolding
+    private function __construct(
+        private readonly ExpirablePositionRecord $record,
+    ) {}
+
+    public static function from(ExpirablePositionRecord $record): self
     {
+        return new self($record);
+    }
+
+    public function getSecurityNumber(): SecurityNumber
+    {
+        return $this->record->getSecurityNumber();
+    }
+
+    public function retire(): RetiredHolding
+    {
+        $record = $this->record;
+
         $expirationDate = $record->expirationDate;
         $quantity = $record->activeQuantity->toPositionQuantity();
 
         $realizedGainBasis = RealizedGainBasis::create(
-            self::snapshot($record),
+            $record->securityInfo->snapshot(),
             RealizationDate::fromExpirationDate($expirationDate),
             $record->positionType,
             RealizationSource::expiration($expirationDate),
             BaseQuantity::fromPositionQuantity($quantity),
             $quantity->toTradeQuantity(),
             $record->securityInfo->unitType,
-            self::realizedCost($record),
-            self::realizedProceeds($record),
+            $this->realizedCost(),
+            $this->realizedProceeds(),
         );
 
         return RetiredHolding::create(
@@ -42,19 +58,11 @@ final class RetireExpirablePosition
         );
     }
 
-    /** There is no confirmation slip on expiry: use the description first seen for this security. */
-    private static function snapshot(ExpirablePositionRecord $record): SecuritySnapshot
-    {
-        return SecuritySnapshot::from(
-            $record->securityInfo->securityNumber,
-            $record->securityInfo->symbol,
-            $record->securityInfo->canonicalDescription
-        );
-    }
-
     /** A long's remaining cost is realized against no proceeds. */
-    private static function realizedCost(ExpirablePositionRecord $record): CostAmount
+    private function realizedCost(): CostAmount
     {
+        $record = $this->record;
+
         $remaining = $record->remainingBasis;
 
         return $record->positionType->delegate(
@@ -64,8 +72,10 @@ final class RetireExpirablePosition
     }
 
     /** A short's remaining proceeds are realized at no cost. */
-    private static function realizedProceeds(ExpirablePositionRecord $record): ProceedsAmount
+    private function realizedProceeds(): ProceedsAmount
     {
+        $record = $this->record;
+
         $remaining = $record->remainingBasis;
 
         return $record->positionType->delegate(
