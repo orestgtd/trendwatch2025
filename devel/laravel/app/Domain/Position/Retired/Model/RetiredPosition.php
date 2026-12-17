@@ -7,7 +7,6 @@ namespace App\Domain\Position\Retired\Model;
 use App\Domain\{
     Kernel\Identifiers\SecurityNumber,
     Kernel\SecurityInfo\SecurityInfo,
-    Position\Expirable\Record\ExpirablePositionRecord,
 };
 
 final class RetiredPosition
@@ -16,11 +15,9 @@ final class RetiredPosition
         private readonly SecurityInfo $securityInfo,
     ) {}
 
-    public static function from(ExpirablePositionRecord $record): self
+    public static function from(SecurityInfo $securityInfo): self
     {
-        return new self(
-            $record->securityInfo,
-        );
+        return new self($securityInfo);
     }
 
     public function getSecurityNumber(): SecurityNumber

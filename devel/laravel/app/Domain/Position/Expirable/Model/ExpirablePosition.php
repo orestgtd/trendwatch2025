@@ -53,7 +53,7 @@ final class ExpirablePosition
         );
 
         return RetiredHolding::create(
-            RetiredPosition::from($record),
+            RetiredPosition::from($record->securityInfo),
             $realizedGainBasis
         );
     }
