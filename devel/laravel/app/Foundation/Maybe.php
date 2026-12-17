@@ -44,4 +44,17 @@ final class Maybe
             ? $onSome($this->value)
             : $onNone();
     }
+
+    /**
+     * @param callable(T): mixed $fn
+     * @return self<T>
+     */
+    public function tap(callable $fn): self
+    {
+        if ($this->hasValue) {
+            $fn($this->value);
+        }
+
+        return $this;
+    }
 }
