@@ -69,7 +69,7 @@ def generate_payloads(df):
             df.at[index, "preflight_error"] = "; ".join(errors)
             continue
 
-        yield {
+        payload = {
             "row_id": row["Row ID"],
             "transaction_date": row["transaction_date"].strftime("%Y-%m-%d"),
             "security_number": row["security_number"],
@@ -90,6 +90,12 @@ def generate_payloads(df):
             ),
         }
 
+        assigned_option = row.get("assigned_option")
+        if pd.notnull(assigned_option) and assigned_option.strip():
+            payload["assigned_option"] = assigned_option.strip()
+
+        yield payload
+
 
 def main():
 
@@ -99,7 +105,7 @@ def main():
 
     df = pd.read_csv(
         args.file,
-        dtype={"trade_number": str, "security_number": str}
+        dtype={"trade_number": str, "security_number": str, "assigned_option": str}
     )
 
     validate_headers(df)
