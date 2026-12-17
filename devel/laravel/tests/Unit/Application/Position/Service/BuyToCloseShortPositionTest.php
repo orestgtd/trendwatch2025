@@ -8,7 +8,7 @@ use Tests\{
 };
 
 use App\Application\{
-    Procedures\ProcessTradeConfirmation\Services\PositionProcessor,
+    Procedures\ProcessTradeConfirmation\Services\PositionService,
 };
 
 use App\Domain\{
@@ -39,8 +39,8 @@ it('updates an existing short position when close effect', function() {
 
     // When we buy to close shares
 
-    /** @var PositionProcessor $service */
-    $service = app(PositionProcessor::class);
+    /** @var PositionService $service */
+    $service = app(PositionService::class);
     $result = $service->computePositionOutcome(
         ConfirmationBuilder::buyToCloseShares()
             ->withQuantity(25)
@@ -92,8 +92,8 @@ it('triggers realized gain when close effect', function() {
 
     // When we buy to close shares
 
-    /** @var PositionProcessor $service */
-    $service = app(PositionProcessor::class);
+    /** @var PositionService $service */
+    $service = app(PositionService::class);
     $result = $service->computePositionOutcome(
         ConfirmationBuilder::buyToCloseShares()
         ->withQuantity(25)
@@ -151,8 +151,8 @@ it('preserves existing cost when rebuilding from persistence', function() {
     );
 
     // When we buy to cover more shares
-    /** @var PositionProcessor $service */
-    $service = app(PositionProcessor::class);
+    /** @var PositionService $service */
+    $service = app(PositionService::class);
     $result = $service->computePositionOutcome(
         ConfirmationBuilder::buyToCloseShares()
         ->withQuantity(25)

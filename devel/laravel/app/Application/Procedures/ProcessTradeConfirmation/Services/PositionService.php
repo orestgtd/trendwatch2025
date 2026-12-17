@@ -16,7 +16,7 @@ use App\Domain\{
 
 use App\Foundation\Result;
 
-final class PositionProcessor
+final class PositionService
 {
     public function __construct(
         private PositionLookup $lookup,

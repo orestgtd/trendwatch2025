@@ -8,7 +8,7 @@ use App\Application\Procedures\ProcessTradeConfirmation\{
     Dto\AssembledTradeData,
     Outcomes\TradeProcessingOutcomes,
     Outcomes\TradeRequestOutcomes,
-    Services\PositionProcessor,
+    Services\PositionService,
     Services\SecurityService,
     Services\TradeService,
 };
@@ -23,7 +23,7 @@ use App\Foundation\Result;
 final class TradeWorkflow
 {
     public function __construct(
-        private PositionProcessor $positionProcessor,
+        private PositionService $positionService,
         private SecurityService $securityService,
         private TradeService $tradeService,
     ) {}
@@ -54,7 +54,7 @@ final class TradeWorkflow
     /** @return Result<TradeProcessingOutcomes> */
     private function determinePositionOutcome(TradeRequestOutcomes $requestOutcomes): Result
     {
-        return $this->positionProcessor->computePositionOutcome(
+        return $this->positionService->computePositionOutcome(
             $requestOutcomes->getConfirmation(),
         )->map(
             fn (PositionOutcome $positionOutcome) =>

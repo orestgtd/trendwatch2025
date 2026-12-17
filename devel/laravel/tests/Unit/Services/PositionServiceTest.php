@@ -9,7 +9,7 @@ use Tests\{
 };
 
 use App\Application\Procedures\{
-    ProcessTradeConfirmation\Services\PositionProcessor,
+    ProcessTradeConfirmation\Services\PositionService,
 };
 
 use App\Domain\{
@@ -32,8 +32,8 @@ it('creates a new long position when open effect', function() {
 
     // When we buy to open shares
 
-    /** @var PositionProcessor $service */
-    $service = app(PositionProcessor::class);
+    /** @var PositionService $service */
+    $service = app(PositionService::class);
     $result = $service->computePositionOutcome(
         ConfirmationBuilder::BuyToOpenShares()
         ->withQuantity(100)
@@ -85,8 +85,8 @@ it('updates an existing long position when open effect', function() {
 
     // When we buy to open shares
 
-    /** @var PositionProcessor $service */
-    $service = app(PositionProcessor::class);
+    /** @var PositionService $service */
+    $service = app(PositionService::class);
     $result = $service->computePositionOutcome(
         ConfirmationBuilder::buyToOpenShares()
         ->withQuantity(100)
@@ -133,8 +133,8 @@ it('creates a new short position when open effect', function() {
 
     // When we sell to open shares
 
-    /** @var PositionProcessor $service */
-    $service = app(PositionProcessor::class);
+    /** @var PositionService $service */
+    $service = app(PositionService::class);
     $result = $service->computePositionOutcome(
         ConfirmationBuilder::sellToOpenShares()
         ->withQuantity(100)
@@ -186,8 +186,8 @@ it('updates an existing short position when open effect', function() {
 
     // When we sell to open shares
 
-    /** @var PositionProcessor $service */
-    $service = app(PositionProcessor::class);
+    /** @var PositionService $service */
+    $service = app(PositionService::class);
     $result = $service->computePositionOutcome(
         ConfirmationBuilder::sellToOpenShares()
         ->withQuantity(50)
@@ -239,8 +239,8 @@ it('updates an existing long position when close effect', function() {
 
     // When we sell to close shares
 
-    /** @var PositionProcessor $service */
-    $service = app(PositionProcessor::class);
+    /** @var PositionService $service */
+    $service = app(PositionService::class);
     $result = $service->computePositionOutcome(
         ConfirmationBuilder::sellToCloseShares()
         ->withQuantity(25)
@@ -292,8 +292,8 @@ it('updates an existing short position when close effect', function() {
 
     // When we buy to close shares
 
-    /** @var PositionProcessor $service */
-    $service = app(PositionProcessor::class);
+    /** @var PositionService $service */
+    $service = app(PositionService::class);
     $result = $service->computePositionOutcome(
         ConfirmationBuilder::buyToCloseShares()
         ->withQuantity(25)
@@ -345,8 +345,8 @@ it('fails when given mixed trade types', function() {
 
     // When we sell to add short units
 
-    /** @var PositionProcessor $service */
-    $service = app(PositionProcessor::class);
+    /** @var PositionService $service */
+    $service = app(PositionService::class);
     $result = $service->computePositionOutcome(
         ConfirmationBuilder::sellToOpenShares()
         ->withQuantity(50)

@@ -8,7 +8,7 @@ use Tests\{
 };
 
 use App\Application\Procedures\{
-    ProcessTradeConfirmation\Services\PositionProcessor,
+    ProcessTradeConfirmation\Services\PositionService,
 };
 
 use App\Domain\{
@@ -35,8 +35,8 @@ it('creates a new long position when open effect', function () {
 
     // When we buy to open shares
 
-    /** @var PositionProcessor $service */
-    $service = app(PositionProcessor::class);
+    /** @var PositionService $service */
+    $service = app(PositionService::class);
     $result = $service->computePositionOutcome(
         ConfirmationBuilder::BuyToOpenShares()
             ->withQuantity(100)
@@ -93,8 +93,8 @@ it('updates an existing long position when open effect', function () {
 
     // When we buy to open shares
 
-    /** @var PositionProcessor $service */
-    $service = app(PositionProcessor::class);
+    /** @var PositionService $service */
+    $service = app(PositionService::class);
     $result = $service->computePositionOutcome(
         ConfirmationBuilder::buyToOpenShares()
         ->withQuantity(100)
