@@ -17,10 +17,15 @@ use App\Application\Procedures\ProcessTradeConfirmation\{
 use App\Domain\{
     Confirmation\Outcome\ConfirmationOutcome,
     Kernel\Identifiers\SecurityNumber,
+    Position\Active\Model\Position,
     Position\Active\Outcome\PositionOutcome,
+    Position\Assigned\Model\AssignedPosition,
 };
 
-use App\Foundation\Result;
+use App\Foundation\{
+    Maybe,
+    Result,
+};
 
 final class TradeWorkflow
 {
@@ -70,7 +75,7 @@ final class TradeWorkflow
             $requestOutcomes->getConfirmation(),
         )->map(
             fn (PositionOutcome $positionOutcome) =>
-                new TradeProcessingOutcomes($requestOutcomes, $positionOutcome)
+                new TradeProcessingOutcomes($requestOutcomes, $positionOutcome, Maybe::none())
         );
     }
 
@@ -82,11 +87,12 @@ final class TradeWorkflow
             // No assignment; nothing more to do
             onNone: fn () => Result::success($outcomes),
 
-            // Forced by an assignment: the assigned option must have a position to retire
+            // Forced by an assignment: retire the assigned option
             onSome: fn (SecurityNumber $option) =>
                 $this->assignmentService
                     ->findOptionToRetire($option)
-                    ->map(fn () => $outcomes),
+                    ->bind(fn (Position $position) => $position->toAssigned($outcomes->getConfirmation()))
+                    ->map(fn (AssignedPosition $assigned) => $outcomes->withRetirement($assigned->retire())),
         );
     }
 }

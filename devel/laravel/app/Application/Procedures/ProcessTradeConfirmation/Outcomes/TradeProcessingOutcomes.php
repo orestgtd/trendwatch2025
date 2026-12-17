@@ -11,17 +11,30 @@ use App\Application\{
 use App\Domain\{
     Confirmation\Model\Confirmation,
     Confirmation\Outcome\ConfirmationOutcome,
-    Position\Active\Outcome\PositionOutcome,
     Kernel\Identifiers\SecurityNumber,
+    Position\Active\Outcome\PositionOutcome,
+    Position\Expirable\Outcome\RetiredHolding,
     Security\Outcome\SecurityOutcome,
 };
 
+use App\Foundation\Maybe;
+
 final class TradeProcessingOutcomes
 {
+    // Construction
+
     public function __construct(
         private readonly TradeRequestOutcomes $requestOutcomes,
         private readonly PositionOutcome $positionOutcome,
+
+        /** @var Maybe<RetiredHolding> */
+        private readonly Maybe $retirement,
     ) {}
+
+    public function withRetirement(RetiredHolding $retirement): self
+    {
+        return new self($this->requestOutcomes, $this->positionOutcome, Maybe::some($retirement));
+    }
 
     // Outcome getters
 
@@ -38,6 +51,12 @@ final class TradeProcessingOutcomes
     public function getPositionOutcome(): PositionOutcome
     {
         return $this->positionOutcome;
+    }
+
+    /** @return Maybe<RetiredHolding> */
+    public function getRetirement(): Maybe
+    {
+        return $this->retirement;
     }
 
     // Ancillary getters

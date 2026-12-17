@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\RealizedGain\ValueObjects;
 
-use App\Domain\Kernel\{
-    Identifiers\TradeNumber,
-    Values\ExpirationDate,
-};
-
-use App\Domain\RealizedGain\{
-    ValueObjects\RealizationSourceType,
+use App\Domain\{
+    Kernel\Identifiers\TradeNumber,
+    Kernel\Values\ExpirationDate,
+    RealizedGain\ValueObjects\RealizationSourceType,
 };
 
 final class RealizationSource
@@ -23,6 +20,11 @@ final class RealizationSource
     public static function trade(TradeNumber $tradeNumber): self
     {
         return new self(RealizationSourceType::trade(), $tradeNumber);
+    }
+
+    public static function assignment(TradeNumber $tradeNumber): self
+    {
+        return new self(RealizationSourceType::assignment(), $tradeNumber);
     }
 
     public static function expiration(ExpirationDate $expirationDate): self

@@ -23,6 +23,7 @@ use App\Domain\Position\{
     Active\ValueObjects\BaseQuantity,
     Active\ValueObjects\PositionQuantity,
     Active\ValueObjects\RemainingCostAmount,
+    Assigned\Model\AssignedPosition,
 };
 
 use App\Domain\RealizedGain\{
@@ -147,5 +148,13 @@ final class LongPosition extends Position
     protected function basis(): CostBase
     {
         return $this->costBase;
+    }
+
+    /** @return Result<AssignedPosition> */
+    public function toAssigned(Confirmation $assignment): Result
+    {
+        return Result::failure(
+            "Trade {$assignment->getTradeNumber()}: Cannot assign a long position."
+        );
     }
 }

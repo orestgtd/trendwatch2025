@@ -57,8 +57,9 @@ final class RealizationSourceCast implements CastsAttributes
         }
 
         return match ($type) {
-            RealizationSourceType::TRADE =>
-                RealizationSource::trade(
+
+            RealizationSourceType::ASSIGNMENT =>
+                RealizationSource::assignment(
                     TradeNumber::fromString($reference)
                 ),
 
@@ -67,6 +68,11 @@ final class RealizationSourceCast implements CastsAttributes
                     ExpirationDate::from(
                         Date::fromString($reference)
                     )
+                ),
+
+            RealizationSourceType::TRADE =>
+                RealizationSource::trade(
+                    TradeNumber::fromString($reference)
                 ),
 
             default =>

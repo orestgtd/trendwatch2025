@@ -6,15 +6,20 @@ namespace App\Application\Procedures\ProcessTradeConfirmation;
 
 use App\Application\{
     EventManager,
+    Procedures\Expiration\Events\PositionRetired,
 };
 
 use App\Application\Procedures\ProcessTradeConfirmation\{
     Dto\AssembledTradeData,
+    Dto\ParsedTradeData,
     Events\PositionChanged,
     Events\SecurityChanged,
     Events\TradeConfirmationCreated,
     Outcomes\TradeProcessingOutcomes,
-    Dto\ParsedTradeData,
+};
+
+use App\Domain\{
+    Position\Expirable\Outcome\RetiredHolding,
 };
 
 use App\Foundation\Result;
@@ -41,5 +46,9 @@ final class ProcessTradeConfirmation
         $this->eventManager->record(new TradeConfirmationCreated($confirmation));
         $this->eventManager->record(new SecurityChanged($confirmation, $outcomes->getSecurityOutcome()));
         $this->eventManager->record(new PositionChanged($confirmation, $outcomes->getPositionOutcome()));
+
+        $outcomes->getRetirement()->tap(
+            fn (RetiredHolding $retired) => $this->eventManager->record(new PositionRetired($retired))
+        );
     }
 }

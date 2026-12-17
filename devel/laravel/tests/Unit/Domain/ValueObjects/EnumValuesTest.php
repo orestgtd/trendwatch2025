@@ -8,8 +8,9 @@ use App\Domain\{
 };
 
 dataset('allowed enum values', [
-    'trade source' => [RealizationSourceType::class, 'TRADE'],
     'expiration source' => [RealizationSourceType::class, 'EXPIRATION'],
+    'assignment source' => [RealizationSourceType::class, 'ASSIGNMENT'],
+    'trade source' => [RealizationSourceType::class, 'TRADE'],
     'long position' => [PositionType::class, 'LONG'],
     'short position' => [PositionType::class, 'SHORT'],
 ]);

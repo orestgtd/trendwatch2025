@@ -48,6 +48,48 @@ $assignedBuy = [
 ];
 
 it(
+    'retires the option of an assigned trade',
+    function () use ($stoPut, $assignedBuy) {
+
+        // GIVEN: an open short put
+        $this->givenTradeData($stoPut);
+        $this->whenSubmittingTrades();
+        $this->thenTheResponseIsSuccessful();
+
+        // WHEN: the stock trade from its assignment arrives
+        $this->givenTradeData($assignedBuy);
+        $this->whenSubmittingTrades();
+        $this->thenTheResponseIsSuccessful();
+
+        // THEN: the put is retired and the assigned shares are held
+        $this->thenTheDatabaseContainsPositions([
+            [
+                'security_number' => '77JQD8',
+                'position_quantity' => 0,
+            ],
+            [
+                'security_number' => '219794',
+                'position_quantity' => 100,
+            ],
+        ]);
+
+        // AND: the put's realized gain basis is recorded, sourced from the assignment
+        $this->thenTheDatabaseContainsRealizedGains([
+            [
+                'security_number' => '77JQD8',
+                'realization_date' => '2022-12-19',
+                'realization_source_type' => 'ASSIGNMENT',
+                'realization_source_reference' => '000945',
+                'proceeds_amount' => '1000.00',
+                'proceeds_currency' => 'USD',
+                'cost_amount' => '0.00',
+                'cost_currency' => 'USD',
+            ],
+        ]);
+    }
+);
+
+it(
     'records the option of an assigned trade',
     function () use ($stoPut, $assignedBuy) {
 

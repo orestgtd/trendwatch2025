@@ -15,6 +15,7 @@ use App\Domain\Kernel\{
     Identifiers\Symbol,
     Money\Money,
     SecurityInfo\SecurityInfo,
+    SecurityInfo\SecuritySnapshot,
     Values\ExpirationDate,
     Values\PositionType,
     Values\UnitType,
@@ -26,6 +27,8 @@ use App\Domain\Position\{
     Active\Outcome\NewPositionCreated,
     Active\ValueObjects\BaseQuantity,
     Active\ValueObjects\PositionQuantity,
+    Assigned\Model\AssignedPosition,
+    Retired\Model\RetiredPosition,
 };
 
 use App\Domain\Security\{
@@ -85,16 +88,20 @@ abstract class Position
     }
 
     /** Delegate to securityInfo */
+
     public function getDescription(): Description { return $this->securityInfo->canonicalDescription; }
     public function getSecurityNumber(): SecurityNumber { return $this->securityInfo->securityNumber; }
     public function getSymbol(): Symbol { return $this->securityInfo->symbol; }
     public function getUnitType(): UnitType { return $this->securityInfo->unitType; }
+    public function snapshot(): SecuritySnapshot { return $this->securityInfo->snapshot(); }
 
     public function isExpiredAsOf(Date $asOf): bool { return $this->securityInfo->isExpiredAsOf($asOf); }
 
     protected function __construct(
         private readonly SecurityInfo $securityInfo,
     ) {}
+
+    /** Lifecycle management */
 
     /** @return Result<NewPositionCreated> */
     public static function open(Confirmation $confirmation): Result
@@ -117,6 +124,16 @@ abstract class Position
             onSellToClose: fn (Confirmation $c) => $this->sellToDecrease($c),
         );
     }
+
+    /** @return Result<AssignedPosition> */
+    abstract public function toAssigned(Confirmation $assignment): Result;
+
+    public function toRetired(): RetiredPosition
+    {
+        return RetiredPosition::from($this->securityInfo);
+    }
+
+    /** pattern matching */
 
     /**
      * @template T

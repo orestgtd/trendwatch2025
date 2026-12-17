@@ -23,6 +23,7 @@ use App\Domain\Position\{
     Active\ValueObjects\BaseQuantity,
     Active\ValueObjects\PositionQuantity,
     Active\ValueObjects\RemainingProceedsAmount,
+    Assigned\Model\AssignedPosition,
 };
 
 use App\Domain\RealizedGain\{
@@ -148,5 +149,11 @@ final class ShortPosition extends Position
     protected function basis(): ProceedsBase
     {
         return $this->proceedsBase;
+    }
+
+    /** @return Result<AssignedPosition> */
+    public function toAssigned(Confirmation $assignment): Result
+    {
+        return AssignedPosition::tryFrom($this, $assignment);
     }
 }
