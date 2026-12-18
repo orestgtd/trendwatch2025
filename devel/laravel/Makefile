@@ -42,6 +42,9 @@ mutate-app:
 mutate-domain:
 	php -d pcov.enabled=1 -d memory_limit=2G ./vendor/bin/pest --mutate --everything --retry --path=app/Domain
 
+mutate-foundation:
+	php -d pcov.enabled=1 -d memory_limit=2G ./vendor/bin/pest --mutate --everything --retry --path=app/Foundation
+
 mutate-infra:
 	php -d pcov.enabled=1 -d memory_limit=2G ./vendor/bin/pest --mutate --everything --retry --path=app/Infrastructure
 
