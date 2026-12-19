@@ -59,6 +59,36 @@ def validate_row(row):
     return errors
 
 
+def build_payload(row):
+
+    payload = {
+        "row_id": row["Row ID"],
+        "transaction_date": row["transaction_date"].strftime("%Y-%m-%d"),
+        "security_number": row["security_number"],
+        "symbol": row["symbol"],
+        "description": row["description"],
+        "trade_number": row["trade_number"],
+        "trade_action": row["trade_action"],
+        "position_effect": row["position_effect"],
+        "trade_quantity": row["trade_quantity"],
+        "unit_type": row["unit_type"],
+        "unit_price": row["unit_price"],
+        "commission": row["commission"],
+        "us_tax": row["us_tax"],
+        "expiration_date": (
+            row["expiration_date"].strftime("%Y-%m-%d")
+            if pd.notnull(row["expiration_date"])
+            else None
+        ),
+    }
+
+    assigned_option = row.get("assigned_option")
+    if pd.notnull(assigned_option) and assigned_option.strip():
+        payload["assigned_option"] = assigned_option.strip()
+
+    return payload
+
+
 def generate_payloads(df):
 
     for index, row in df.iterrows():
@@ -69,32 +99,7 @@ def generate_payloads(df):
             df.at[index, "preflight_error"] = "; ".join(errors)
             continue
 
-        payload = {
-            "row_id": row["Row ID"],
-            "transaction_date": row["transaction_date"].strftime("%Y-%m-%d"),
-            "security_number": row["security_number"],
-            "symbol": row["symbol"],
-            "description": row["description"],
-            "trade_number": row["trade_number"],
-            "trade_action": row["trade_action"],
-            "position_effect": row["position_effect"],
-            "trade_quantity": row["trade_quantity"],
-            "unit_type": row["unit_type"],
-            "unit_price": row["unit_price"],
-            "commission": row["commission"],
-            "us_tax": row["us_tax"],
-            "expiration_date": (
-                row["expiration_date"].strftime("%Y-%m-%d")
-                if pd.notnull(row["expiration_date"])
-                else None
-            ),
-        }
-
-        assigned_option = row.get("assigned_option")
-        if pd.notnull(assigned_option) and assigned_option.strip():
-            payload["assigned_option"] = assigned_option.strip()
-
-        yield payload
+        yield build_payload(row)
 
 
 def main():
