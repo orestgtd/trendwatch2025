@@ -1,6 +1,7 @@
 import argparse
 import pandas as pd
 import requests
+import sys
 
 API_URL = "http://nginx/api/trades/import"
 VALID_TRADE_ACTIONS = ["BUY", "SELL"]
@@ -115,6 +116,11 @@ def submit_all(payloads, post):
         print(response.text)
         print("-" * 40)
 
+        if not 200 <= response.status_code < 300:
+            return False
+
+    return True
+
 
 def main():
 
@@ -143,7 +149,8 @@ def main():
     df["commission"] = df["commission"].fillna(0)
     df["us_tax"] = df["us_tax"].fillna(0)
 
-    submit_all(generate_payloads(df), requests.post)
+    if not submit_all(generate_payloads(df), requests.post):
+        sys.exit(1)
 
 
 if __name__ == "__main__":
