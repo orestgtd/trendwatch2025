@@ -103,6 +103,35 @@ def generate_payloads(df):
         yield build_payload(row)
 
 
+def format_line(payload, status_code):
+
+    trade = (
+        f"{payload['row_id']:>5}  "
+        f"{payload['transaction_date']}  "
+        f"{payload['trade_number']}  "
+        f"{payload['symbol']:<5} "
+        f"{payload['trade_action']:<4} "
+        f"{payload['position_effect']:<5} "
+        f"{payload['trade_quantity']:>5} "
+        f"{payload['unit_type']:<9} "
+        f"@ {payload['unit_price']:>8}"
+    )
+
+    result = "ok" if 200 <= status_code < 300 else str(status_code)
+
+    return f"{trade}  {result}"
+
+
+def error_message(response):
+
+    try:
+        body = response.json()
+    except ValueError:
+        return response.text
+
+    return body.get("error") or body.get("message") or response.text
+
+
 def submit_all(payloads, post):
 
     for payload in payloads:
@@ -112,11 +141,13 @@ def submit_all(payloads, post):
             json=payload
         )
 
-        print(f"Status Code: {response.status_code}")
-        print(response.text)
-        print("-" * 40)
+        accepted = 200 <= response.status_code < 300
 
-        if not 200 <= response.status_code < 300:
+        print(format_line(payload, response.status_code))
+
+        if not accepted:
+            print(f"       {error_message(response)}")
+            print(f"Load stopped at row {payload['row_id']}.")
             return False
 
     return True
