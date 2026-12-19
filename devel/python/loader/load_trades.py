@@ -102,6 +102,20 @@ def generate_payloads(df):
         yield build_payload(row)
 
 
+def submit_all(payloads, post):
+
+    for payload in payloads:
+
+        response = post(
+            API_URL,
+            json=payload
+        )
+
+        print(f"Status Code: {response.status_code}")
+        print(response.text)
+        print("-" * 40)
+
+
 def main():
 
     parser = argparse.ArgumentParser()
@@ -129,16 +143,7 @@ def main():
     df["commission"] = df["commission"].fillna(0)
     df["us_tax"] = df["us_tax"].fillna(0)
 
-    for payload in generate_payloads(df):
-
-        response = requests.post(
-            API_URL,
-            json=payload
-        )
-
-        print(f"Status Code: {response.status_code}")
-        print(response.text)
-        print("-" * 40)
+    submit_all(generate_payloads(df), requests.post)
 
 
 if __name__ == "__main__":
