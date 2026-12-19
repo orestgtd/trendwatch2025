@@ -6,7 +6,8 @@ namespace App\Infrastructure\BrickMoney;
 
 use Brick\{
     Math\RoundingMode,
-    Money\Money as Brick,
+    Money\Context\DefaultContext,
+    Money\RationalMoney,
 };
 
 use App\Domain\Kernel\Money\{
@@ -53,23 +54,25 @@ final class BrickMoneyCalculator implements MoneyCalculator
         $brick = $this->makeBrick($money);
 
         return $this->fromBrick(
-            $brick->dividedBy($divisor, RoundingMode::HALF_UP)
+            $brick->dividedBy($divisor)
         );
     }
 
-    private function makeBrick(Monetary $money): Brick
+    private function makeBrick(Monetary $money): RationalMoney
     {
-        return Brick::of(
+        return RationalMoney::of(
             (string) $money->getAmount(),
             $money->getCurrency()->getValue()
         );
     }
 
-    private function fromBrick(Brick $brick): Money
+    private function fromBrick(RationalMoney $brick): Money
     {
+        $rounded = $brick->to(new DefaultContext(), RoundingMode::HALF_UP);
+
         return Money::create(
-            MoneyAmount::fromString((string) $brick->getAmount()),
-            Currency::fromString((string) $brick->getCurrency())
+            MoneyAmount::fromString((string) $rounded->getAmount()),
+            Currency::fromString((string) $rounded->getCurrency())
         );
     }
 }
