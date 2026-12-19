@@ -138,7 +138,8 @@ def submit_all(payloads, post):
 
         response = post(
             API_URL,
-            json=payload
+            json=payload,
+            headers={"Accept": "application/json"},
         )
 
         accepted = 200 <= response.status_code < 300
