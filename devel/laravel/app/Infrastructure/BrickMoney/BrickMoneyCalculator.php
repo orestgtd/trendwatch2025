@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Laravel\BrickMoney;
+namespace App\Infrastructure\BrickMoney;
 
 use Brick\{
     Math\RoundingMode,

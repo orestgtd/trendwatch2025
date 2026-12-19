@@ -7,7 +7,7 @@ namespace App\Infrastructure\Laravel\Providers;
 use Illuminate\Support\ServiceProvider;
 
 use App\Domain\Services\DomainServices;
-use App\Infrastructure\Laravel\BrickMoney\BrickMoneyCalculator;
+use App\Infrastructure\BrickMoney\BrickMoneyCalculator;
 
 class DomainServiceProvider extends ServiceProvider
 {

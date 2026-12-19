@@ -12,7 +12,7 @@ use App\Domain\{
 };
 
 use App\Infrastructure\{
-    Laravel\BrickMoney\BrickMoneyCalculator,
+    BrickMoney\BrickMoneyCalculator,
 };
 
 beforeEach(function () {

@@ -7,7 +7,7 @@ use App\Domain\{
 };
 
 use App\Infrastructure\{
-    Laravel\BrickMoney\BrickMoneyCalculator,
+    BrickMoney\BrickMoneyCalculator,
 };
 
 it('divides money, rounding half up to the cent', function (string $amount, int $divisor, string $expected) {
