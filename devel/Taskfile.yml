@@ -94,7 +94,7 @@ tasks:
       - '{{.docker_cmd}} exec notebook make load FILE=/data/broker/raw/2022/2022.csv'
       - '{{.docker_cmd}} exec notebook make expire ASOF=2022-12-31'
       - '{{.docker_cmd}} exec notebook make positions'
-      - '{{.docker_cmd}} exec notebook make realized_gains'
+      - '{{.docker_cmd}} exec notebook make realized_gains YEAR=2022'
 
   load-2023:
     desc: "Load 2023 into database"
@@ -102,7 +102,7 @@ tasks:
       - '{{.docker_cmd}} exec notebook make load FILE=/data/broker/raw/2023/2023.csv'
       - '{{.docker_cmd}} exec notebook make expire ASOF=2023-12-31'
       - '{{.docker_cmd}} exec notebook make positions'
-      - '{{.docker_cmd}} exec notebook make realized_gains'
+      - '{{.docker_cmd}} exec notebook make realized_gains YEAR=2023'
 
   load:
     desc: "Load 2022-2023 into clean database"
@@ -110,3 +110,4 @@ tasks:
       - '{{.docker_cmd}} exec php make fresh'
       - task load-2022
       - task load-2023
+      - "{{.docker_cmd}} exec notebook make realized_gains"

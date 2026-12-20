@@ -20,7 +20,7 @@ positions:
 	python3 positions.py
 
 realized_gains:
-	python3 realized_gains.py
+	python3 realized_gains.py $(if $(YEAR),--year $(YEAR))
 
 asof:
 	echo $(ASOF)
