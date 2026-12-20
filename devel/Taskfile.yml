@@ -104,10 +104,19 @@ tasks:
       - '{{.docker_cmd}} exec notebook make positions'
       - '{{.docker_cmd}} exec notebook make realized_gains YEAR=2023'
 
+  load-2024:
+    desc: "Load 2024 into database"
+    cmds:
+      - '{{.docker_cmd}} exec notebook make load FILE=/data/broker/raw/2024/2024.csv ACTIONS=/data/broker/raw/2024/corporate-actions.csv'
+      - '{{.docker_cmd}} exec notebook make expire ASOF=2024-12-31'
+      - '{{.docker_cmd}} exec notebook make positions'
+      - '{{.docker_cmd}} exec notebook make realized_gains YEAR=2024'
+
   load:
-    desc: "Load 2022-2023 into clean database"
+    desc: "Load 2022-2024 into clean database"
     cmds:
       - '{{.docker_cmd}} exec php make fresh'
       - task load-2022
       - task load-2023
+      - task load-2024
       - "{{.docker_cmd}} exec notebook make realized_gains"
