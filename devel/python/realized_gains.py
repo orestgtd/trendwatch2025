@@ -11,61 +11,68 @@ def coloured(amount):
     colour = RED if amount.split()[-1].startswith('-') else GREEN
     return f"{colour}{amount}{RESET}"
 
-response = requests.get(api_url)
 
-print(f"Status: {response.status_code}")
+def main():
 
-response.raise_for_status()
+    response = requests.get(api_url)
 
-payload = response.json()
-realized_gains = payload['data']
-summary = payload['summary']
+    print(f"Status: {response.status_code}")
 
-if not realized_gains:
-    print("No realized gains found.")
-else:
+    response.raise_for_status()
 
-    rows = []
+    payload = response.json()
+    realized_gains = payload['data']
+    summary = payload['summary']
 
-    for gain in realized_gains:
-        rows.append([
-            gain["security_number"],
-            gain["symbol"],
-            gain["description"],
-            gain["realization_date"],
-            gain["position_type"],
-            gain["realization_source"],
-            gain["base_quantity"],
-            gain["trade_quantity"],
-            gain["unit_type"],
-            gain["cost"],
-            gain["proceeds"],
-            coloured(gain["gain_or_loss"]),
-        ])
+    if not realized_gains:
+        print("No realized gains found.")
+    else:
 
-    rows.append(
-        ["Total"] + [""] * 10 + [coloured(summary["total_gain_or_loss"])]
-    )
+        rows = []
 
-    print(
-        tabulate(
-            rows,
-            headers=[
-                "Security",
-                "Symbol",
-                "Description",
-                "Realization Date",
-                "Position",
-                "Source",
-                "Base Qty",
-                "Trade Qty",
-                "Unit Type",
-                "Cost",
-                "Proceeds",
-                "Gain/Loss",
-            ],
-            tablefmt="grid",
+        for gain in realized_gains:
+            rows.append([
+                gain["security_number"],
+                gain["symbol"],
+                gain["description"],
+                gain["realization_date"],
+                gain["position_type"],
+                gain["realization_source"],
+                gain["base_quantity"],
+                gain["trade_quantity"],
+                gain["unit_type"],
+                gain["cost"],
+                gain["proceeds"],
+                coloured(gain["gain_or_loss"]),
+            ])
+
+        rows.append(
+            ["Total"] + [""] * 10 + [coloured(summary["total_gain_or_loss"])]
         )
-    )
 
-    print(f"\n{len(realized_gains)} realized gains listed.")
+        print(
+            tabulate(
+                rows,
+                headers=[
+                    "Security",
+                    "Symbol",
+                    "Description",
+                    "Realization Date",
+                    "Position",
+                    "Source",
+                    "Base Qty",
+                    "Trade Qty",
+                    "Unit Type",
+                    "Cost",
+                    "Proceeds",
+                    "Gain/Loss",
+                ],
+                tablefmt="grid",
+            )
+        )
+
+        print(f"\n{len(realized_gains)} realized gains listed.")
+
+
+if __name__ == "__main__":
+    main()
