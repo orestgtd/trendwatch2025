@@ -14,7 +14,7 @@ test:
 	python3 -m pytest -v
 
 load:
-	python3 loader/load_trades.py --file $(FILE)
+	python3 loader/load_trades.py --file $(FILE) $(if $(ACTIONS),--actions $(ACTIONS))
 
 positions:
 	python3 positions.py

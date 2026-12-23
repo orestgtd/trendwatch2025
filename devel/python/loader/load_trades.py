@@ -120,6 +120,19 @@ def generate_payloads(df):
         yield build_payload(row)
 
 
+def read_actions(path):
+
+    actions = pd.read_csv(
+        path,
+        dtype={"from_security_number": str, "to_security_number": str, "amount": str},
+    )
+
+    actions["Row ID"] = range(1, len(actions) + 1)
+    actions["action_date"] = pd.to_datetime(actions["action_date"])
+
+    return [build_action_payload(row) for _, row in actions.iterrows()]
+
+
 def merge_by_date(trades, actions):
 
     items = (
@@ -231,6 +244,7 @@ def main():
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--file", required=True)
+    parser.add_argument("--actions")
     args = parser.parse_args()
 
     df = pd.read_csv(
@@ -254,7 +268,10 @@ def main():
     df["commission"] = df["commission"].fillna(0)
     df["us_tax"] = df["us_tax"].fillna(0)
 
-    items = [("trade", payload) for payload in generate_payloads(df)]
+    trades = list(generate_payloads(df))
+    actions = read_actions(args.actions) if args.actions else []
+
+    items = merge_by_date(trades, actions)
 
     if not submit_all(items, requests.post):
         sys.exit(1)
