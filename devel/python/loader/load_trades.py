@@ -4,6 +4,7 @@ import requests
 import sys
 
 API_URL = "http://nginx/api/trades/import"
+ACTIONS_API_URL = "http://nginx/api/corporate_actions/import"
 VALID_TRADE_ACTIONS = ["BUY", "SELL"]
 
 EXPECTED_COLUMNS = [
@@ -161,7 +162,7 @@ def format_line(payload, status_code):
 def format_action_line(payload, status_code):
 
     action = (
-        f"{'A' + str(payload['row_id']):>5}  "
+        f"{row_label('action', payload):>5}  "
         f"{payload['action_date']}  "
         f"{payload['symbol']}  "
         f"{payload['action_type']}  "
@@ -174,6 +175,26 @@ def format_action_line(payload, status_code):
     return f"{action}  {result}"
 
 
+def url_for(kind):
+
+    return ACTIONS_API_URL if kind == "action" else API_URL
+
+
+def line_for(kind, payload, status_code):
+
+    if kind == "action":
+        return format_action_line(payload, status_code)
+
+    return format_line(payload, status_code)
+
+
+def row_label(kind, payload):
+
+    prefix = "A" if kind == "action" else ""
+
+    return f"{prefix}{payload['row_id']}"
+
+
 def error_message(response):
 
     try:
@@ -184,23 +205,23 @@ def error_message(response):
     return body.get("error") or body.get("message") or response.text
 
 
-def submit_all(payloads, post):
+def submit_all(items, post):
 
-    for payload in payloads:
+    for kind, payload in items:
 
         response = post(
-            API_URL,
+            url_for(kind),
             json=payload,
             headers={"Accept": "application/json"},
         )
 
         accepted = 200 <= response.status_code < 300
 
-        print(format_line(payload, response.status_code))
+        print(line_for(kind, payload, response.status_code))
 
         if not accepted:
             print(f"       {error_message(response)}")
-            print(f"Load stopped at row {payload['row_id']}.")
+            print(f"Load stopped at row {row_label(kind, payload)}.")
             return False
 
     return True
@@ -233,7 +254,9 @@ def main():
     df["commission"] = df["commission"].fillna(0)
     df["us_tax"] = df["us_tax"].fillna(0)
 
-    if not submit_all(generate_payloads(df), requests.post):
+    items = [("trade", payload) for payload in generate_payloads(df)]
+
+    if not submit_all(items, requests.post):
         sys.exit(1)
 
 
