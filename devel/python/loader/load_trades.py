@@ -90,6 +90,22 @@ def build_payload(row):
     return payload
 
 
+def build_action_payload(row):
+
+    return {
+        "row_id": row["Row ID"],
+        "action_date": row["action_date"].strftime("%Y-%m-%d"),
+        "action_type": row["action_type"],
+        "symbol": row["symbol"],
+        "from_security_number": row["from_security_number"],
+        "from_quantity": row["from_quantity"],
+        "to_security_number": row["to_security_number"],
+        "to_quantity": row["to_quantity"],
+        "to_description": row["to_description"],
+        "amount": row["amount"],
+    }
+
+
 def generate_payloads(df):
 
     for index, row in df.iterrows():
@@ -101,6 +117,26 @@ def generate_payloads(df):
             continue
 
         yield build_payload(row)
+
+
+def merge_by_date(trades, actions):
+
+    items = (
+        [("action", action) for action in actions]
+        + [("trade", trade) for trade in trades]
+    )
+
+    return sorted(items, key=item_order)
+
+
+def item_order(item):
+
+    kind, payload = item
+
+    if kind == "action":
+        return (payload["action_date"], 0)
+
+    return (payload["transaction_date"], 1)
 
 
 def format_line(payload, status_code):
