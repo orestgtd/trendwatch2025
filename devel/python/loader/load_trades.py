@@ -158,6 +158,22 @@ def format_line(payload, status_code):
     return f"{trade}  {result}"
 
 
+def format_action_line(payload, status_code):
+
+    action = (
+        f"{'A' + str(payload['row_id']):>5}  "
+        f"{payload['action_date']}  "
+        f"{payload['symbol']}  "
+        f"{payload['action_type']}  "
+        f"{payload['from_quantity']} {payload['from_security_number']} -> "
+        f"{payload['to_quantity']} {payload['to_security_number']}"
+    )
+
+    result = "ok" if 200 <= status_code < 300 else str(status_code)
+
+    return f"{action}  {result}"
+
+
 def error_message(response):
 
     try:

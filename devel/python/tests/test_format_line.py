@@ -1,4 +1,18 @@
-from loader.load_trades import format_line
+from loader.load_trades import format_line, format_action_line
+
+
+ACTION = {
+    "row_id": 1,
+    "action_date": "2024-11-07",
+    "action_type": "REVERSE_SPLIT",
+    "symbol": "SQQQ",
+    "from_security_number": "55485N",
+    "from_quantity": 130,
+    "to_security_number": "55485P",
+    "to_quantity": 26,
+    "to_description": "PROSHS ULTRA SHRT QQQ-NEW",
+    "amount": "3222.89",
+}
 
 
 def payload():
@@ -23,3 +37,17 @@ def test_formats_an_accepted_trade() -> None:
 
 def test_formats_a_rejected_trade_with_its_status() -> None:
     assert format_line(payload(), 422).endswith("  422")
+
+
+def test_formats_an_accepted_action():
+
+    assert format_action_line(ACTION, 200) == (
+        "   A1  2024-11-07  SQQQ  REVERSE_SPLIT  130 55485N -> 26 55485P  ok"
+    )
+
+
+def test_formats_a_rejected_action_with_its_status():
+
+    assert format_action_line(ACTION, 422) == (
+        "   A1  2024-11-07  SQQQ  REVERSE_SPLIT  130 55485N -> 26 55485P  422"
+    )
