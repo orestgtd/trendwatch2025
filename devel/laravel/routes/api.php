@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 // use Illuminate\Http\Request;
 
 use \App\Presentation\Http\Api\Controllers\{
+    CorporateActionController,
     ExpirePositionsController,
     HelloController,
     PositionController,
@@ -32,4 +33,5 @@ Route::prefix('beta')->group(function () {
     Route::post('/positions/expire', [ExpirePositionsController::class, 'store']);
     Route::get('/realized_gains', [RealizedGainsController::class, 'index']);
     Route::post('/trades/import', [TradeConfirmationController::class, 'store']);
+    Route::post('/corporate_actions/import', [CorporateActionController::class, 'store']);
 });

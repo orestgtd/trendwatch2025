@@ -45,6 +45,13 @@ trait DatabaseHasGivenWhenThen
         }
     }
 
+    protected function thenTheDatabaseDoesNotContainRealizedGains(array $unexpectedRealizedGainBases): void
+    {
+        foreach ($unexpectedRealizedGainBases as $realizedGainBasis) {
+            $this->assertDatabaseMissing('realized_gain_basis', $realizedGainBasis);
+        }
+    }
+
     protected function thenTheDatabaseContainsEvents(array $expectedEvents): void
     {
         foreach ($expectedEvents as $expected) {

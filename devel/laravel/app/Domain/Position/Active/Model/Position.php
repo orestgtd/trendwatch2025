@@ -23,8 +23,10 @@ use App\Domain\Kernel\{
 
 use App\Domain\Position\{
     Active\Model\Basis\PositionBasis,
+    Active\Outcome\ConvertedHolding,
     Active\Outcome\PositionOutcome,
     Active\Outcome\NewPositionCreated,
+    Active\ValueObjects\ActivePositionQuantity,
     Active\ValueObjects\BaseQuantity,
     Active\ValueObjects\PositionQuantity,
     Assigned\Model\AssignedPosition,
@@ -131,6 +133,24 @@ abstract class Position
     public function toRetired(): RetiredPosition
     {
         return RetiredPosition::from($this->securityInfo);
+    }
+
+    /** @return Result<ConvertedHolding> */
+    abstract public function toConverted(
+        SecurityNumber $to,
+        Description $toDescription,
+        ActivePositionQuantity $toQuantity,
+    ): Result;
+
+    protected function convertedSecurityInfo(SecurityNumber $to, Description $toDescription): SecurityInfo
+    {
+        return SecurityInfo::from(
+            $to,
+            $this->securityInfo->symbol,
+            $toDescription,
+            $this->securityInfo->unitType,
+            $this->securityInfo->expirationRule,
+        );
     }
 
     /** pattern matching */

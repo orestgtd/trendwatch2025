@@ -68,6 +68,21 @@ final class PositionBuilder
         );
     }
 
+    public static function ShortShares(): self
+    {
+        return new self(
+            SecurityNumber::fromString('2114'),
+            Symbol::fromString('YYZ'),
+            Description::fromString('Security Under Pressure'),
+            PositionType::short(),
+            PositionQuantity::fromInt(100),
+            UnitType::shares(),
+            CostAmount::zero(Currency::default()),
+            ProceedsAmount::zero(Currency::default()),
+            ExpirationRule::neverExpires(),
+        );
+    }
+
     public function withSecurityNumber(string $value): self
     {
         $this->securityNumber = SecurityNumber::fromString($value);

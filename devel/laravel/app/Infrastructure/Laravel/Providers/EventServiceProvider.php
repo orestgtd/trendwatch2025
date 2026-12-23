@@ -10,6 +10,8 @@ use App\Application\Procedures\{
     Expiration\Events\PositionRetired,
     Expiration\Projections\ApplyRetirementToPosition,
     Expiration\Projections\ApplyRetirementToRealizedGain,
+    ProcessCorporateAction\Events\PositionConverted,
+    ProcessCorporateAction\Projections\ApplyConversionToPosition,
     ProcessTradeConfirmation\Events\RealizedGainCreated,
     ProcessTradeConfirmation\Events\PositionChanged,
     ProcessTradeConfirmation\Events\SecurityChanged,
@@ -38,6 +40,9 @@ class EventServiceProvider extends ServiceProvider
         ],
         PositionChanged::class => [
             ApplyTradeToPosition::class,
+        ],
+        PositionConverted::class => [
+            ApplyConversionToPosition::class,
         ],
         SecurityChanged::class => [
             ApplyTradeToSecurity::class,

@@ -102,6 +102,16 @@ final class CostBase implements PositionBasis
         return $this;
     }
 
+    public function transferOut(): RemainingCostAmount
+    {
+        $transferred = $this->remainingCost;
+
+        $this->baseQuantity = BaseQuantity::zero();
+        $this->remainingCost = RemainingCostAmount::zero();
+
+        return $transferred;
+    }
+
     public function getQuantity(): BaseQuantity { return $this->baseQuantity; }
     public function getTotalCost(): CostAmount { return $this->totalCost; }
     public function getTotalProceeds(): ProceedsAmount { return $this->totalProceeds; }

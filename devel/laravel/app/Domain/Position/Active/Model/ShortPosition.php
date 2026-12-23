@@ -9,17 +9,20 @@ use App\Domain\Confirmation\{
 };
 
 use App\Domain\Kernel\{
+    Identifiers\SecurityNumber,
     SecurityInfo\SecurityInfo,
     Values\PositionType,
     Values\RealizationDate,
 };
 
 use App\Domain\Position\{
+    Active\Outcome\ConvertedHolding,
     Active\Model\Position,
     Active\Model\Basis\ProceedsBase,
     Active\Outcome\DecreasedHolding,
     Active\Outcome\IncreasedHolding,
     Active\Record\PositionRecord,
+    Active\ValueObjects\ActivePositionQuantity,
     Active\ValueObjects\BaseQuantity,
     Active\ValueObjects\PositionQuantity,
     Active\ValueObjects\RemainingProceedsAmount,
@@ -29,6 +32,10 @@ use App\Domain\Position\{
 use App\Domain\RealizedGain\{
     Model\RealizedGainBasis,
     ValueObjects\RealizationSource,
+};
+
+use App\Domain\Security\{
+    ValueObjects\Description,
 };
 
 use App\Foundation\{
@@ -155,5 +162,17 @@ final class ShortPosition extends Position
     public function toAssigned(Confirmation $assignment): Result
     {
         return AssignedPosition::tryFrom($this, $assignment);
+    }
+
+    /** @return Result<ConvertedHolding> */
+    public function toConverted(
+        SecurityNumber $to,
+        Description $toDescription,
+        ActivePositionQuantity $toQuantity,
+    ): Result
+    {
+        return Result::failure(
+            "Security {$this->getSecurityNumber()}: Converting a short position is not supported yet."
+        );
     }
 }

@@ -6,9 +6,11 @@ namespace App\Domain\Position\Active\Model;
 
 use App\Domain\Confirmation\{
     Model\Confirmation,
+    ValueObjects\CostAmount,
 };
 
 use App\Domain\Kernel\{
+    Identifiers\SecurityNumber,
     SecurityInfo\SecurityInfo,
     Values\PositionType,
     Values\RealizationDate,
@@ -17,9 +19,11 @@ use App\Domain\Kernel\{
 use App\Domain\Position\{
     Active\Model\Position,
     Active\Model\Basis\CostBase,
+    Active\Outcome\ConvertedHolding,
     Active\Outcome\DecreasedHolding,
     Active\Outcome\IncreasedHolding,
     Active\Record\PositionRecord,
+    Active\ValueObjects\ActivePositionQuantity,
     Active\ValueObjects\BaseQuantity,
     Active\ValueObjects\PositionQuantity,
     Active\ValueObjects\RemainingCostAmount,
@@ -29,6 +33,10 @@ use App\Domain\Position\{
 use App\Domain\RealizedGain\{
     Model\RealizedGainBasis,
     ValueObjects\RealizationSource,
+};
+
+use App\Domain\Security\{
+    ValueObjects\Description,
 };
 
 use App\Foundation\{
@@ -156,5 +164,25 @@ final class LongPosition extends Position
         return Result::failure(
             "Trade {$assignment->getTradeNumber()}: Cannot assign a long position."
         );
+    }
+
+    /** @return Result<ConvertedHolding> */
+    public function toConverted(
+        SecurityNumber $to,
+        Description $toDescription,
+        ActivePositionQuantity $toQuantity,
+    ): Result
+    {
+        $transferred = $this->costBase->transferOut();
+
+        $incoming = new self(
+            $this->convertedSecurityInfo($to, $toDescription),
+            CostBase::create(
+                BaseQuantity::fromPositionQuantity($toQuantity->toPositionQuantity()),
+                CostAmount::create($transferred->getAmount(), $transferred->getCurrency()),
+            ),
+        );
+
+        return Result::success(new ConvertedHolding($this, $incoming, $transferred));
     }
 }
